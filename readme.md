@@ -4,7 +4,7 @@ This application collects macroeconomic indicators for a set of countries and ec
 
 ## DEMO
 
-**[Apri la DEMO](https://mspnetdev.github.io/macroeconomic-forecast/dashboard.html)**
+**[Open the DEMO](https://mspnetdev.github.io/macroeconomic-forecast/dashboard.html)**
 
 ## What the application does
 
