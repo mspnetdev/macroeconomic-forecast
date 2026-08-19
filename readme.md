@@ -35,6 +35,22 @@ http://localhost:3000/dashboard.html
 
 The dashboard can also be opened as a static HTML file, but the local server or a compatible proxy is recommended because browsers may restrict cross-origin requests.
 
+## GitHub Pages and CORS
+
+When the dashboard is hosted on GitHub Pages, direct requests to Trading Economics can fail with a browser CORS error:
+
+```text
+Access to fetch at 'https://macroeconomic-forecast-proxy.onrender.com/proxy?url=https%3A%2F%2Fit.tradingeconomics.com%2Fcountry-list%2Fretail-sales-mom' from origin 'https://mspnetdev.github.io' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+```
+
+GitHub Pages hosts static files and cannot execute the Express proxy. The solution is to deploy `server.js` as a Render Web Service and use its public proxy URL in the dashboard's **Optional CORS proxy** field:
+
+```text
+https://macroeconomic-forecast-proxy.onrender.com/proxy?url=
+```
+
+The Render service must run with `npm install` as its build command and `npm start` as its start command. If the error persists, open the proxy URL directly and check the Render service logs to confirm that the deployment is running and that the URL is the current public service URL.
+
 ## Data sources
 
 ### Trading Economics
