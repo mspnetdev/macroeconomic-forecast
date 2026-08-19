@@ -2,6 +2,10 @@
 
 This application collects macroeconomic indicators for a set of countries and economic regions, evaluates their current conditions, estimates future trends, and produces a recession-risk score with an investment-strategy signal.
 
+## DEMO
+
+**[Apri la DEMO](https://mspnetdev.github.io/macroeconomic-forecast/dashboard.html)**
+
 ## What the application does
 
 - Scrapes configured indicator pages from Trading Economics.
