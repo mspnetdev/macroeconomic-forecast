@@ -1,8 +1,10 @@
 const express = require("express");
 const fetch = require("node-fetch");
+const { chromium } = require("playwright");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+let fredBrowserPromise;
 
 const ALLOWED_PREFIXES = [
   "https://it.tradingeconomics.com/",
@@ -66,6 +68,42 @@ function getRequestHeaders(targetUrl) {
   return headers;
 }
 
+async function getFredBrowser() {
+  if (!fredBrowserPromise) {
+    fredBrowserPromise = chromium.launch({ headless: true });
+  }
+  return fredBrowserPromise;
+}
+
+async function fetchFredCsv(targetUrl) {
+  const browser = await getFredBrowser();
+  const context = await browser.newContext({
+    acceptDownloads: true,
+    locale: "en-US",
+    userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+  });
+  const page = await context.newPage();
+
+  try {
+    const downloadPromise = page.waitForEvent("download", { timeout: 12000 });
+    await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 12000 }).catch(() => {});
+    const download = await downloadPromise;
+    const stream = await download.createReadStream();
+
+    if (!stream) {
+      throw new Error("FRED download stream unavailable");
+    }
+
+    const chunks = [];
+    for await (const chunk of stream) {
+      chunks.push(chunk);
+    }
+    return Buffer.concat(chunks).toString("utf8");
+  } finally {
+    await context.close();
+  }
+}
+
 app.get("/proxy", async (req, res) => {
   const targetUrl = normalizeTargetUrl(req.query.url);
 
@@ -78,6 +116,14 @@ app.get("/proxy", async (req, res) => {
   }
 
   try {
+    const isFredCsv = targetUrl.includes("fred.stlouisfed.org/graph/fredgraph.csv");
+    if (isFredCsv) {
+      const body = await fetchFredCsv(targetUrl);
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      return res.status(200).send(body);
+    }
+
     const response = await fetch(targetUrl, {
       method: "GET",
       headers: getRequestHeaders(targetUrl),
@@ -93,7 +139,8 @@ app.get("/proxy", async (req, res) => {
     return res.status(response.status).send(body);
   } catch (error) {
     console.error("Proxy error:", error);
-    return res.status(500).send(error.stack || error.message);
+    const status = targetUrl.includes("fred.stlouisfed.org/") ? 504 : 502;
+    return res.status(status).send(`Upstream request failed: ${error.message}`);
   }
 });
 

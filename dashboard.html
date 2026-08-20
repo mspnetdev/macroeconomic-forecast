@@ -1084,22 +1084,35 @@ function weightedAverage(rows) {
 }
 
 
-const FRED_SERIES = [
-  { id:'GDPC1', label:'PIL reale', group:'growth', direction:'HIGH_POSITIVE', transform:'PCT_4', weight:1.1, leading:false },
-  { id:'INDPRO', label:'Produzione industriale', group:'business', direction:'HIGH_POSITIVE', transform:'PCT_12', weight:1.0, leading:true },
-  { id:'UNRATE', label:'Disoccupazione', group:'labor', direction:'LOW_POSITIVE', transform:'CHG_3', weight:1.2, leading:false },
-  { id:'CPIAUCSL', label:'Inflazione CPI', group:'inflation', direction:'TARGET_2', transform:'PCT_12', weight:0.9, leading:false },
-  { id:'FEDFUNDS', label:'Fed Funds', group:'monetary', direction:'LOW_POSITIVE', transform:'CHG_6', weight:0.8, leading:false },
-  { id:'UMCSENT', label:'Fiducia consumatori', group:'consumer', direction:'HIGH_POSITIVE', transform:'CHG_6', weight:1.0, leading:true },
-  { id:'RSAFS', label:'Vendite dettaglio', group:'consumer', direction:'HIGH_POSITIVE', transform:'PCT_12', weight:0.9, leading:true },
-  { id:'BUSLOANS', label:'Prestiti banche commerciali', group:'credit', direction:'HIGH_POSITIVE', transform:'PCT_12', weight:0.8, leading:true },
-  { id:'T10Y2Y', label:'Curva 10Y-2Y', group:'monetary', direction:'HIGH_POSITIVE', transform:'LEVEL', weight:1.2, leading:true },
-  { id:'BAA10Y', label:'Spread credito BAA-10Y', group:'credit', direction:'LOW_POSITIVE', transform:'LEVEL', weight:1.0, leading:true },
-  { id:'PAYEMS', label:'Payroll non agricoli', group:'labor', direction:'HIGH_POSITIVE', transform:'PCT_12', weight:0.9, leading:false },
-  { id:'PERMIT', label:'Permessi edilizi', group:'business', direction:'HIGH_POSITIVE', transform:'PCT_12', weight:0.8, leading:true },
-  { id:'USREC', label:'Recessione NBER', group:'target', direction:'NEUTRAL', transform:'LEVEL', weight:0, leading:false }
+const FRED_AREA_MAP = {
+  'USA':'fred-us', 'Germania':'fred-de', 'Russia':'fred-ru', 'Spagna':'fred-es',
+  'Francia':'fred-fr', 'Argentina':'fred-ar', 'Giappone':'fred-jp', 'Italia':'fred-it',
+  'Regno Unito':'fred-gb', 'Corea del sud':'fred-kr', 'Area Euro':'fred-ea',
+  'Brasile':'fred-br', 'Arabia Saudita':'fred-sa', 'India':'fred-in'
+};
+const fredSeries = (gdp, industrial, unemployment, inflation) => [
+  { id:gdp, label:'PIL reale', group:'growth', direction:'HIGH_POSITIVE', transform:'PCT_4', weight:1.1, leading:false },
+  { id:industrial, label:'Produzione industriale', group:'business', direction:'HIGH_POSITIVE', transform:'PCT_12', weight:1.0, leading:true },
+  { id:unemployment, label:'Disoccupazione', group:'labor', direction:'LOW_POSITIVE', transform:'CHG_3', weight:1.2, leading:false },
+  { id:inflation, label:'Inflazione CPI', group:'inflation', direction:'TARGET_2', transform:'PCT_12', weight:0.9, leading:false }
 ];
-const FRED_AREA_MAP = { 'USA':'fred-us' };
+const FRED_SERIES_BY_AREA = {
+  'USA': fredSeries('GDPC1','INDPRO','UNRATE','CPIAUCSL'),
+  'Germania': fredSeries('CLVMNACSCAB1GQDE','DEUPROINDMISMEI','LRUN74TTDEQ156N','DEUCPALTT01IXNBM'),
+  'Russia': fredSeries('NGDPRNSAXDCRUQ','RUSPROINDMISMEI','LRUN74TTRUQ156S','RUSCPALTT01IXNBM'),
+  'Spagna': fredSeries('CLVMNACSCAB1GQES','ESPPROINDMISMEI','LRUN74TTESM156S','ESPCPALTT01IXNBM'),
+  'Francia': fredSeries('CLVMNACSCAB1GQFR','FRAPROINDMISMEI','LRUN74TTFRM156S','FRACPALTT01IXNBM'),
+  'Argentina': fredSeries('NGDPRSAXDCOSMQ','ARGPROINDMISMEI','LRUNTTTTARM156S','ARGCPALTT01IXNBM'),
+  'Giappone': fredSeries('JPNRGDPEXP','JPNPROINDMISMEI','LRUN64TTJPM156S','JPNCPALTT01IXNBM'),
+  'Italia': fredSeries('CLVMNACSCAB1GQIT','ITAPROINDMISMEI','LRUN74TTIM156S','ITACPALTT01IXNBM'),
+  'Regno Unito': fredSeries('NGDPRSAXDCGBQ','GBRPROINDMISMEI','LRUN74TTGBM156S','GBRCPALTT01IXNBM'),
+  'Corea del sud': fredSeries('NGDPRSAXDCKRQ','KORPROINDMISMEI','LRUN64TTKRM156S','KORCPALTT01IXNBM'),
+  'Area Euro': fredSeries('CLVMEURSCAB1GQEA19','EUPROINDMISMEI','LRUN74TTEUM156S','CP0000EZ19M086NEST'),
+  'Brasile': fredSeries('NGDPRSAXDCBRQ','BRAPROINDMISMEI','LRUNTTTTBRM156S','BRACPALTT01IXNBM'),
+  'Arabia Saudita': fredSeries('NGDPRSAXDCSAQ','SAUPROINDMISMEI','SAUURM','SAUCPALTT01IXNBM'),
+  'India': fredSeries('INDRGDPVQ','INDPROINDMISMEI','INDURM','INDCPALTT01IXNBM')
+};
+const FRED_SERIES = FRED_SERIES_BY_AREA.USA;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const mean = (values) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
 const standardDeviation = (values) => {
@@ -1111,7 +1124,7 @@ function parseFredCsv(text, seriesId) {
   const lines = text.trim().split(/\r?\n/).filter(Boolean);
   if (lines.length < 2) return [];
   const header = lines[0].split(',').map(item => item.trim().replace(/^"|"$/g, ''));
-  const dateIndex = header.findIndex(item => item.toLowerCase() === 'date');
+  const dateIndex = header.findIndex(item => ['date', 'observation_date'].includes(item.toLowerCase()));
   const valueIndex = header.findIndex(item => item === seriesId) >= 0 ? header.findIndex(item => item === seriesId) : 1;
   return lines.slice(1).map(line => {
     const columns = line.split(',').map(item => item.trim().replace(/^"|"$/g, ''));
@@ -1156,20 +1169,25 @@ async function refreshFredHistoricalData() {
   const proxyPrefix = $('proxyInput').value.trim();
   fredFetchStatus = 'Loading FRED...';
   $('statusText').textContent = 'Loading FRED historical series...';
-  let errors = 0;
-  const seriesResults = await runWithConcurrency(FRED_SERIES, 4, async (series) => {
-    try {
-      const values = await fetchFredSeries(series, proxyPrefix);
-      const transformedRows = transformFredSeries(values, series.transform);
-      return scoreFredObservation(series, transformedRows);
-    } catch {
-      errors++;
-      return null;
-    }
+  let totalErrors = 0;
+  const areaResults = await runWithConcurrency(Object.entries(FRED_SERIES_BY_AREA), 2, async ([area, seriesList]) => {
+    let errors = 0;
+    const seriesResults = await runWithConcurrency(seriesList, 4, async (series) => {
+      try {
+        const values = await fetchFredSeries(series, proxyPrefix);
+        return scoreFredObservation(series, transformFredSeries(values, series.transform));
+      } catch {
+        errors++;
+        return null;
+      }
+    });
+    const validSeriesResults = seriesResults.filter(Boolean);
+    totalErrors += errors;
+    return { area, valid: validSeriesResults.length, total: seriesList.length, model: calculateFredModel(validSeriesResults) };
   });
-  const validSeriesResults = seriesResults.filter(Boolean);
-  fredHistoricalData['fred-us'] = calculateFredModel(validSeriesResults);
-  fredFetchStatus = `FRED USA: ${validSeriesResults.length}/${FRED_SERIES.length} series loaded${errors ? `, errors ${errors}` : ''}`;
+  for (const result of areaResults) fredHistoricalData[FRED_AREA_MAP[result.area]] = result.model;
+  const validAreas = areaResults.filter(result => result.model.riskScore !== null).length;
+  fredFetchStatus = `FRED: ${validAreas}/${areaResults.length} areas loaded${totalErrors ? `, errors ${totalErrors}` : ''}`;
 }
 function calculateFredModel(seriesRows) {
   const usable = seriesRows.filter(row => row.group !== 'target' && Number.isFinite(row.normalizedScore));
@@ -1211,7 +1229,7 @@ function calculateForecastMethods(scores, areaRows, validCount, fredModel) {
   return { breadthIndex, negativeBreadth, leadingWeakness, momentum, riskScore, modelRisk, fredRisk, confidence, alertLevel };
 }
 function renderForecastMethods(row) {
-  const fredText = Number.isFinite(row.forecast.fredRisk) ? `FRED historical USA: ${formatNumber(row.forecast.fredRisk, 1)}/100` : 'FRED historical: n/a';
+  const fredText = Number.isFinite(row.forecast.fredRisk) ? `FRED historical ${translate(row.area)}: ${formatNumber(row.forecast.fredRisk, 1)}/100` : 'FRED historical: n/a';
   return `<ul class="method-list">
     <li>Composite leading: ${formatNumber(row.futureScore, 3)}</li>
     <li>Indicator breadth: ${formatNumber(row.forecast.breadthIndex, 2)}</li>
@@ -1341,7 +1359,12 @@ function computeDashboard(rows) {
 }
 function renderDashboard(rows) {
   const tbody = $('dashboardTable').querySelector('tbody');
-  tbody.innerHTML = rows.map(row => `
+  const sortedRows = [...rows].sort((left, right) => {
+    const leftRisk = Number.isFinite(left.forecast?.riskScore) ? left.forecast.riskScore : -Infinity;
+    const rightRisk = Number.isFinite(right.forecast?.riskScore) ? right.forecast.riskScore : -Infinity;
+    return rightRisk - leftRisk;
+  });
+  tbody.innerHTML = sortedRows.map(row => `
     <tr>
       <td><strong>${translate(row.area)}</strong><br><small>Macro: ${formatNumber(row.totalScore, 3)} | Future: ${formatNumber(row.futureScore, 3)} | Valid: ${row.validCount}</small></td>
       <td>${translate(row.stato)}</td>
