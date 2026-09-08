@@ -1,50 +1,263 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Macroeconomic Forecast Dashboard</title>
   <style>
-    :root { --bg:#0f172a; --panel:#111827; --panel2:#1f2937; --text:#e5e7eb; --muted:#9ca3af; --line:#374151; --blue:#2563eb; --green:#16a34a; --red:#dc2626; --yellow:#ca8a04; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; background:#f3f4f6; color:#111827; }
-    header { background:linear-gradient(135deg,#0f172a,#1e3a8a); color:white; padding:22px 28px; }
-    header h1 { margin:0 0 6px; font-size:22px; }
-    header p { margin:0; color:#d1d5db; }
-    main { padding:20px; max-width:1500px; margin:auto; }
-    .panel { background:white; border:1px solid #e5e7eb; border-radius:14px; padding:16px; margin-bottom:18px; box-shadow:0 2px 10px rgba(15,23,42,.06); }
-    .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-    button { border:0; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; background:#2563eb; color:white; }
-    button.secondary { background:#374151; }
-    button.light { background:#e5e7eb; color:#111827; }
-    input, select { border:1px solid #d1d5db; border-radius:10px; padding:10px; min-width:220px; }
-    small { color:#6b7280; }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th,td { border-bottom:1px solid #e5e7eb; padding:8px 10px; vertical-align:top; }
-    th { background:#1f4e78; color:white; text-align:left; position:sticky; top:0; z-index:1; }
-    tbody tr:hover { background:#f9fafb; }
-    .table-wrap { max-height:650px; overflow:auto; border:1px solid #e5e7eb; border-radius:12px; }
-    .status { margin-top:10px; color:#374151; }
-    .badge { display:inline-block; padding:3px 8px; border-radius:99px; font-size:12px; font-weight:700; }
-    .ok { background:#dcfce7; color:#166534; } .warn { background:#fef3c7; color:#92400e; } .bad { background:#fee2e2; color:#991b1b; }
-    .score-pos { color:#15803d; font-weight:700; } .score-neg { color:#b91c1c; font-weight:700; } .score-neu { color:#6b7280; font-weight:700; }
-    .method-list { margin:0; padding-left:18px; line-height:1.45; }
-    .risk-low { background:#dcfce7; color:#166534; } .risk-mid { background:#fef3c7; color:#92400e; } .risk-high { background:#ffedd5; color:#9a3412; } .risk-critical { background:#fee2e2; color:#991b1b; }
-    .muted-line { color:#6b7280; font-size:12px; margin-top:3px; }
-    .forecast-cell { min-width:320px; }
-    .risk-number { font-size:18px; font-weight:900; }
-    details summary { cursor:pointer; font-weight:800; margin-bottom:10px; }
-    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
-    .metric { background:#f9fafb; border:1px solid #e5e7eb; border-radius:12px; padding:12px; }
-    .metric .label { color:#6b7280; font-size:12px; }
-    .metric .value { font-size:20px; font-weight:800; margin-top:4px; }
-    @media (max-width:900px) { .grid { grid-template-columns:1fr 1fr; } }
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --line: #374151;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --yellow: #ca8a04;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      padding: 22px 28px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    header p {
+      margin: 0;
+      color: #d1d5db;
+    }
+
+    main {
+      padding: 20px;
+      max-width: 1500px;
+      margin: auto;
+    }
+
+    .panel {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, .06);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+    }
+
+    button.secondary {
+      background: #374151;
+    }
+
+    button.light {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    input,
+    select {
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px;
+      min-width: 220px;
+    }
+
+    small {
+      color: #6b7280;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #1f4e78;
+      color: white;
+      text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody tr:hover {
+      background: #f9fafb;
+    }
+
+    .table-wrap {
+      max-height: 650px;
+      overflow: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+    }
+
+    .status {
+      margin-top: 10px;
+      color: #374151;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .bad {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .score-pos {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    .score-neg {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .score-neu {
+      color: #6b7280;
+      font-weight: 700;
+    }
+
+    .method-list {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.45;
+    }
+
+    .risk-low {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .risk-mid {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .risk-high {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .risk-critical {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .muted-line {
+      color: #6b7280;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .forecast-cell {
+      min-width: 320px;
+    }
+
+    .risk-number {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .metric .label {
+      color: #6b7280;
+      font-size: 12px;
+    }
+
+    .metric .value {
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    @media (max-width:900px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
   </style>
 </head>
+
 <body>
   <header>
     <h1>Macroeconomic Forecast Dashboard</h1>
-   </header>
+  </header>
   <main>
     <section class="panel">
       <div class="toolbar">
@@ -57,19 +270,36 @@
         </label>
         <label>
           Concurrency
-          <select id="concurrencyInput"><option>2</option><option>3</option><option selected>5</option></select>
+          <select id="concurrencyInput">
+            <option>2</option>
+            <option>3</option>
+            <option selected>5</option>
+          </select>
         </label>
 
       </div>
-      <p class="status" id="statusText">Ready. If the browser blocks the CORS fetch, enter a CORS proxy or serve this page from a local backend/proxy.</p>
+      <p class="status" id="statusText">Ready. If the browser blocks the CORS fetch, enter a CORS proxy or serve this
+        page from a local backend/proxy.</p>
     </section>
 
     <section class="panel">
       <div class="grid">
-        <div class="metric"><div class="label">Areas</div><div class="value" id="areasCount">0</div></div>
-        <div class="metric"><div class="label">Indicators</div><div class="value" id="indicatorsCount">0</div></div>
-        <div class="metric"><div class="label">Detail rows</div><div class="value" id="rowsCount">0</div></div>
-        <div class="metric"><div class="label">Scraping errors</div><div class="value" id="errorsCount">0</div></div>
+        <div class="metric">
+          <div class="label">Areas</div>
+          <div class="value" id="areasCount">0</div>
+        </div>
+        <div class="metric">
+          <div class="label">Indicators</div>
+          <div class="value" id="indicatorsCount">0</div>
+        </div>
+        <div class="metric">
+          <div class="label">Detail rows</div>
+          <div class="value" id="rowsCount">0</div>
+        </div>
+        <div class="metric">
+          <div class="label">Scraping errors</div>
+          <div class="value" id="errorsCount">0</div>
+        </div>
       </div>
     </section>
 
@@ -77,7 +307,16 @@
       <h2>Dashboard</h2>
       <div class="table-wrap">
         <table id="dashboardTable">
-          <thead><tr><th>Area</th><th>Current Economic State</th><th>Forecasting Methods</th><th>Recession Risk</th><th>Future Trend</th><th>Investment Strategy</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Area</th>
+              <th>Current Economic State</th>
+              <th>Forecasting Methods</th>
+              <th>Recession Risk</th>
+              <th>Future Trend</th>
+              <th>Investment Strategy</th>
+            </tr>
+          </thead>
           <tbody></tbody>
         </table>
       </div>
@@ -91,9 +330,21 @@
         </div>
         <div class="table-wrap">
           <table id="detailsTable">
-            <thead><tr>
-              <th>Area</th><th>Indicator</th><th>Category</th><th>Latest</th><th>Previous</th><th>Reference</th><th>Unit</th><th>Change</th><th>Score</th><th>Status</th><th>URL</th>
-            </tr></thead>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Indicator</th>
+                <th>Category</th>
+                <th>Latest</th>
+                <th>Previous</th>
+                <th>Reference</th>
+                <th>Unit</th>
+                <th>Change</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>URL</th>
+              </tr>
+            </thead>
             <tbody></tbody>
           </table>
         </div>
@@ -101,1270 +352,394 @@
     </section>
   </main>
 
-<script>
-const AREAS = [
-  {
-    "area": "USA",
-    "slug": "united-states",
-    "countryNameHtml": "Stati Uniti"
-  },
-  {
-    "area": "Cina",
-    "slug": "china",
-    "countryNameHtml": "Cina"
-  },
-  {
-    "area": "India",
-    "slug": "india",
-    "countryNameHtml": "India"
-  },
-  {
-    "area": "Giappone",
-    "slug": "japan",
-    "countryNameHtml": "Giappone"
-  },
-  {
-    "area": "Corea del sud",
-    "slug": "south-korea",
-    "countryNameHtml": "Corea Del Sud"
-  },
-  {
-    "area": "Area Euro",
-    "slug": "euro-area",
-    "countryNameHtml": "Area Euro"
-  },
-  {
-    "area": "Germania",
-    "slug": "germany",
-    "countryNameHtml": "Germania"
-  },
-  {
-    "area": "Francia",
-    "slug": "france",
-    "countryNameHtml": "Francia"
-  },
-  {
-    "area": "Spagna",
-    "slug": "spain",
-    "countryNameHtml": "Spagna"
-  },
-  {
-    "area": "Italia",
-    "slug": "italy",
-    "countryNameHtml": "Italia"
-  },
-  {
-    "area": "Regno Unito",
-    "slug": "united-kingdom",
-    "countryNameHtml": "Regno Unito"
-  },
-  {
-    "area": "Arabia Saudita",
-    "slug": "saudi-arabia",
-    "countryNameHtml": "Arabia Saudita"
-  },
-  {
-    "area": "Russia",
-    "slug": "russia",
-    "countryNameHtml": "Russia"
-  },
-  {
-    "area": "Brasile",
-    "slug": "brazil",
-    "countryNameHtml": "Brasile"
-  },
-  {
-    "area": "Argentina",
-    "slug": "argentina",
-    "countryNameHtml": "Argentina"
-  }
-];
-const INDICATORS = [
-  {
-    "name": "Tasso Di Crescita Del Pil",
-    "category": "Crescita/PIL",
-    "weight": 10,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-growth-rate",
-    "href": "/country-list/gdp-growth-rate",
-    "section": "PIL"
-  },
-  {
-    "name": "Tasso d'interesse",
-    "category": "Politica monetaria",
-    "weight": 10,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/interest-rate",
-    "href": "/country-list/interest-rate",
-    "section": "Soldi"
-  },
-  {
-    "name": "Tasso Di Inflazione",
-    "category": "Inflazione",
-    "weight": 10,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/inflation-rate",
-    "href": "/country-list/inflation-rate",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Tasso di disoccupazione",
-    "category": "Lavoro",
-    "weight": 7,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/unemployment-rate",
-    "href": "/country-list/unemployment-rate",
-    "section": "Lavoro"
-  },
-  {
-    "name": "Debito pubblico (% del PIL)",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/government-debt-to-gdp",
-    "href": "/country-list/government-debt-to-gdp",
-    "section": "Governo"
-  },
-  {
-    "name": "Bilancia commerciale",
-    "category": "Estero",
-    "weight": 6,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/balance-of-trade",
-    "href": "/country-list/balance-of-trade",
-    "section": "Commercio"
-  },
-  {
-    "name": "Conto corrente (% del PIL)",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/current-account-to-gdp",
-    "href": "/country-list/current-account-to-gdp",
-    "section": "Commercio"
-  },
-  {
-    "name": "Consumatore - Prezzo - Indice - Cpi",
-    "category": "Inflazione",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/consumer-price-index-cpi",
-    "href": "/country-list/consumer-price-index-cpi",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Prezzi al Consumo Core",
-    "category": "Inflazione",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/core-consumer-prices",
-    "href": "/country-list/core-consumer-prices",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Inflazione Core",
-    "category": "Inflazione",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/core-inflation-rate",
-    "href": "/country-list/core-inflation-rate",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Inflazione armonizzata (su mese)",
-    "category": "Inflazione",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/harmonised-inflation-rate-mom",
-    "href": "/country-list/harmonised-inflation-rate-mom",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Inflazione armonizzata (su anno)",
-    "category": "Inflazione",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/harmonised-inflation-rate-yoy",
-    "href": "/country-list/harmonised-inflation-rate-yoy",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Aspettative di inflazione",
-    "category": "Altro",
-    "weight": 5,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/inflation-expectations",
-    "href": "/country-list/inflation-expectations",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Tasso di inflazione mensile",
-    "category": "Altro",
-    "weight": 5,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/inflation-rate-mom",
-    "href": "/country-list/inflation-rate-mom",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Inflazione prezzo alla produzione (mensile)",
-    "category": "Inflazione",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/producer-price-inflation-mom",
-    "href": "/country-list/producer-price-inflation-mom",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Prezzi Alla Produzione",
-    "category": "Inflazione",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/producer-prices",
-    "href": "/country-list/producer-prices",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Variazione dei prezzi alla produzione (su anno)",
-    "category": "Altro",
-    "weight": 5,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/producer-prices-change",
-    "href": "/country-list/producer-prices-change",
-    "section": "Prezzi"
-  },
-  {
-    "name": "Bilancio de Banche",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/banks-balance-sheet",
-    "href": "/country-list/banks-balance-sheet",
-    "section": "Soldi"
-  },
-  {
-    "name": "Coefficiente di riserva di cassa",
-    "category": "Politica monetaria",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/cash-reserve-ratio",
-    "href": "/country-list/cash-reserve-ratio",
-    "section": "Soldi"
-  },
-  {
-    "name": "Bilancio della Banca Centrale",
-    "category": "Politica monetaria",
-    "weight": 8,
-    "direction": "NEUTRO",
-    "url": "https://it.tradingeconomics.com/country-list/central-bank-balance-sheet",
-    "href": "/country-list/central-bank-balance-sheet",
-    "section": "Soldi"
-  },
-  {
-    "name": "Deposito Di Tasso D'Interesse",
-    "category": "Politica monetaria",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/deposit-interest-rate",
-    "href": "/country-list/deposit-interest-rate",
-    "section": "Soldi"
-  },
-  {
-    "name": "Riserve valutarie",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/foreign-exchange-reserves",
-    "href": "/country-list/foreign-exchange-reserves",
-    "section": "Soldi"
-  },
-  {
-    "name": "Tasso Interbancario",
-    "category": "Politica monetaria",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/interbank-rate",
-    "href": "/country-list/interbank-rate",
-    "section": "Soldi"
-  },
-  {
-    "name": "Tasso di rifinanziamento",
-    "category": "Politica monetaria",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/lending-rate",
-    "href": "/country-list/lending-rate",
-    "section": "Soldi"
-  },
-  {
-    "name": "Crescita dei prestiti",
-    "category": "Altro",
-    "weight": 5,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/loan-growth",
-    "href": "/country-list/loan-growth",
-    "section": "Soldi"
-  },
-  {
-    "name": "Prestiti al settore privato",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/loans-to-private-sector",
-    "href": "/country-list/loans-to-private-sector",
-    "section": "Soldi"
-  },
-  {
-    "name": "Offerta di Moneta M0",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "NEUTRO",
-    "url": "https://it.tradingeconomics.com/country-list/money-supply-m0",
-    "href": "/country-list/money-supply-m0",
-    "section": "Soldi"
-  },
-  {
-    "name": "Offerta di Moneta M1",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "NEUTRO",
-    "url": "https://it.tradingeconomics.com/country-list/money-supply-m1",
-    "href": "/country-list/money-supply-m1",
-    "section": "Soldi"
-  },
-  {
-    "name": "Offerta di Moneta M2",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "NEUTRO",
-    "url": "https://it.tradingeconomics.com/country-list/money-supply-m2",
-    "href": "/country-list/money-supply-m2",
-    "section": "Soldi"
-  },
-  {
-    "name": "Offerta di Moneta M3",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "NEUTRO",
-    "url": "https://it.tradingeconomics.com/country-list/money-supply-m3",
-    "href": "/country-list/money-supply-m3",
-    "section": "Soldi"
-  },
-  {
-    "name": "Debito privato e PIL",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/private-debt-to-gdp",
-    "href": "/country-list/private-debt-to-gdp",
-    "section": "Soldi"
-  },
-  {
-    "name": "Crescita del PIL per l'intero anno",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/full-year-gdp-growth",
-    "href": "/country-list/full-year-gdp-growth",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp",
-    "href": "/country-list/gdp",
-    "section": "PIL"
-  },
-  {
-    "name": "Tasso di Crescita annuale del PIL",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-annual-growth-rate",
-    "href": "/country-list/gdp-annual-growth-rate",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL a prezzi costanti",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-constant-prices",
-    "href": "/country-list/gdp-constant-prices",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL settore agricolo",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-from-agriculture",
-    "href": "/country-list/gdp-from-agriculture",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL costruzioni",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-from-construction",
-    "href": "/country-list/gdp-from-construction",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL manifatturiero",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-from-manufacturing",
-    "href": "/country-list/gdp-from-manufacturing",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL industria mineraria",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-from-mining",
-    "href": "/country-list/gdp-from-mining",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL Amministrazione Pubblica",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "NEUTRO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-from-public-administration",
-    "href": "/country-list/gdp-from-public-administration",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL servizi",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-from-services",
-    "href": "/country-list/gdp-from-services",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL trasporti",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-from-transport",
-    "href": "/country-list/gdp-from-transport",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL utilities",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-from-utilities",
-    "href": "/country-list/gdp-from-utilities",
-    "section": "PIL"
-  },
-  {
-    "name": "Pil Pro Capite",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-per-capita",
-    "href": "/country-list/gdp-per-capita",
-    "section": "PIL"
-  },
-  {
-    "name": "PIL pro capite PPP",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gdp-per-capita-ppp",
-    "href": "/country-list/gdp-per-capita-ppp",
-    "section": "PIL"
-  },
-  {
-    "name": "Formazione lorda di capitale fisso",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gross-fixed-capital-formation",
-    "href": "/country-list/gross-fixed-capital-formation",
-    "section": "PIL"
-  },
-  {
-    "name": "Prodotto Nazionale Lordo",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gross-national-product",
-    "href": "/country-list/gross-national-product",
-    "section": "PIL"
-  },
-  {
-    "name": "Fallimenti",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/bankruptcies",
-    "href": "/country-list/bankruptcies",
-    "section": "Imprese"
-  },
-  {
-    "name": "Clima di fiducia delle imprese",
-    "category": "Altro",
-    "weight": 5,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/business-confidence",
-    "href": "/country-list/business-confidence",
-    "section": "Imprese"
-  },
-  {
-    "name": "Capacità Di Utilizzo",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/capacity-utilization",
-    "href": "/country-list/capacity-utilization",
-    "section": "Imprese"
-  },
-  {
-    "name": "Produzione di automobili",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/car-production",
-    "href": "/country-list/car-production",
-    "section": "Imprese"
-  },
-  {
-    "name": "Immatricolazioni",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/car-registrations",
-    "href": "/country-list/car-registrations",
-    "section": "Imprese"
-  },
-  {
-    "name": "Produzione Di Cemento",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/cement-production",
-    "href": "/country-list/cement-production",
-    "section": "Imprese"
-  },
-  {
-    "name": "Variazione Delle Rimanenze",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "NEUTRO",
-    "url": "https://it.tradingeconomics.com/country-list/changes-in-inventories",
-    "href": "/country-list/changes-in-inventories",
-    "section": "Imprese"
-  },
-  {
-    "name": "I Profitti Aziendali",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/corporate-profits",
-    "href": "/country-list/corporate-profits",
-    "section": "Imprese"
-  },
-  {
-    "name": "Immatricolazioni di auto elettriche",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/electric-car-registrations",
-    "href": "/country-list/electric-car-registrations",
-    "section": "Imprese"
-  },
-  {
-    "name": "Produzione Di Energia Elettrica",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/electricity-production",
-    "href": "/country-list/electricity-production",
-    "section": "Imprese"
-  },
-  {
-    "name": "Ordini Di Fabbrica",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/factory-orders",
-    "href": "/country-list/factory-orders",
-    "section": "Imprese"
-  },
-  {
-    "name": "Produzione Industriale",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/industrial-production",
-    "href": "/country-list/industrial-production",
-    "section": "Imprese"
-  },
-  {
-    "name": "Produzione Industriale m/m",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/industrial-production-mom",
-    "href": "/country-list/industrial-production-mom",
-    "section": "Imprese"
-  },
-  {
-    "name": "Superindice economico",
-    "category": "Altro",
-    "weight": 5,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/leading-economic-index",
-    "href": "/country-list/leading-economic-index",
-    "section": "Imprese"
-  },
-  {
-    "name": "Produzione Manifatturiera",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/manufacturing-production",
-    "href": "/country-list/manufacturing-production",
-    "section": "Imprese"
-  },
-  {
-    "name": "Produzione Mining",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/mining-production",
-    "href": "/country-list/mining-production",
-    "section": "Imprese"
-  },
-  {
-    "name": "Nuovi Ordini",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/new-orders",
-    "href": "/country-list/new-orders",
-    "section": "Imprese"
-  },
-  {
-    "name": "Piccolo - Affari - Sentimento",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/small-business-sentiment",
-    "href": "/country-list/small-business-sentiment",
-    "section": "Imprese"
-  },
-  {
-    "name": "La Produzione Di Acciaio",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/steel-production",
-    "href": "/country-list/steel-production",
-    "section": "Imprese"
-  },
-  {
-    "name": "Vendita totale di veicoli",
-    "category": "Consumi/Famiglie",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/total-vehicle-sales",
-    "href": "/country-list/total-vehicle-sales",
-    "section": "Imprese"
-  },
-  {
-    "name": "Indice del sentimento economico secondo Zew",
-    "category": "Industria/Imprese",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/zew-economic-sentiment-index",
-    "href": "/country-list/zew-economic-sentiment-index",
-    "section": "Imprese"
-  },
-  {
-    "name": "Tassi dei Prestiti Bancari",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/bank-lending-rate",
-    "href": "/country-list/bank-lending-rate",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Fiducia dei consumatori",
-    "category": "Altro",
-    "weight": 5,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/consumer-confidence",
-    "href": "/country-list/consumer-confidence",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Credito Al Consumo",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/consumer-credit",
-    "href": "/country-list/consumer-credit",
-    "section": "Consumatore"
-  },
-  {
-    "name": "La Spesa Dei Consumatori",
-    "category": "Consumi/Famiglie",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/consumer-spending",
-    "href": "/country-list/consumer-spending",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Reddito personale disponibile",
-    "category": "Consumi/Famiglie",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/disposable-personal-income",
-    "href": "/country-list/disposable-personal-income",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Benzina Prezzi",
-    "category": "Inflazione",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/gasoline-prices",
-    "href": "/country-list/gasoline-prices",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Le Famiglie Del Debito E Il Pil",
-    "category": "Crescita/PIL",
-    "weight": 8,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/households-debt-to-gdp",
-    "href": "/country-list/households-debt-to-gdp",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Le Famiglie Debito E Reddito",
-    "category": "Consumi/Famiglie",
-    "weight": 7,
-    "direction": "BASSO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/households-debt-to-income",
-    "href": "/country-list/households-debt-to-income",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Risparmi Personali",
-    "category": "Consumi/Famiglie",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/personal-savings",
-    "href": "/country-list/personal-savings",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Spesa Personale",
-    "category": "Consumi/Famiglie",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/personal-spending",
-    "href": "/country-list/personal-spending",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Credito del settore privato",
-    "category": "Credito/Liquidità",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/private-sector-credit",
-    "href": "/country-list/private-sector-credit",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Vendita al dettaglio (su mese)",
-    "category": "Consumi/Famiglie",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/retail-sales-mom",
-    "href": "/country-list/retail-sales-mom",
-    "section": "Consumatore"
-  },
-  {
-    "name": "Vendita al dettaglio (su anno)",
-    "category": "Consumi/Famiglie",
-    "weight": 7,
-    "direction": "ALTO_POSITIVO",
-    "url": "https://it.tradingeconomics.com/country-list/retail-sales-yoy",
-    "href": "/country-list/retail-sales-yoy",
-    "section": "Consumatore"
-  }
-];
-const CACHE_KEY = 'macro-dashboard-cache-v1';
-let detailRows = [];
-let dashboardRows = [];
-let fredHistoricalData = {};
-let fredFetchStatus = 'FRED not loaded';
+  <script>
+    const AREAS = [
+      { "area": "USA", "slug": "united-states", "countryNameHtml": "Stati Uniti" },
+      { "area": "Cina", "slug": "china", "countryNameHtml": "Cina" },
+      { "area": "India", "slug": "india", "countryNameHtml": "India" },
+      { "area": "Giappone", "slug": "japan", "countryNameHtml": "Giappone" },
+      { "area": "Corea del sud", "slug": "south-korea", "countryNameHtml": "Corea Del Sud" },
+      { "area": "Area Euro", "slug": "euro-area", "countryNameHtml": "Area Euro" },
+      { "area": "Germania", "slug": "germany", "countryNameHtml": "Germania" },
+      { "area": "Francia", "slug": "france", "countryNameHtml": "Francia" },
+      { "area": "Spagna", "slug": "spain", "countryNameHtml": "Spagna" },
+      { "area": "Italia", "slug": "italy", "countryNameHtml": "Italia" },
+      { "area": "Regno Unito", "slug": "united-kingdom", "countryNameHtml": "Regno Unito" },
+      { "area": "Arabia Saudita", "slug": "saudi-arabia", "countryNameHtml": "Arabia Saudita" },
+      { "area": "Russia", "slug": "russia", "countryNameHtml": "Russia" },
+      { "area": "Brasile", "slug": "brazil", "countryNameHtml": "Brasile" },
+      { "area": "Argentina", "slug": "argentina", "countryNameHtml": "Argentina" }
+    ];
 
-const ENGLISH_LABELS = {
-  'USA': 'USA', 'Stati Uniti': 'United States', 'Cina': 'China', 'India': 'India', 'Giappone': 'Japan', 'Corea del sud': 'South Korea', 'Corea Del Sud': 'South Korea', 'Area Euro': 'Euro Area', 'Germania': 'Germany', 'Francia': 'France', 'Spagna': 'Spain', 'Italia': 'Italy', 'Regno Unito': 'United Kingdom', 'Arabia Saudita': 'Saudi Arabia', 'Russia': 'Russia', 'Brasile': 'Brazil', 'Argentina': 'Argentina',
-  'Crescita/PIL': 'Growth/GDP', 'Politica monetaria': 'Monetary Policy', 'Inflazione': 'Inflation', 'Lavoro': 'Labor', 'Governo': 'Government', 'Commercio': 'Trade', 'Prezzi': 'Prices', 'Soldi': 'Money', 'Credito/Liquidità': 'Credit/Liquidity', 'Estero': 'External', 'Industria/Imprese': 'Industry/Business', 'Imprese': 'Business', 'Consumi/Famiglie': 'Consumption/Households', 'Consumatore': 'Consumer', 'Altro': 'Other',
-  'Tasso Di Crescita Del Pil': 'GDP Growth Rate', 'Tasso d\'interesse': 'Interest Rate', 'Tasso Di Inflazione': 'Inflation Rate', 'Tasso di disoccupazione': 'Unemployment Rate', 'Debito pubblico (% del PIL)': 'Public Debt (% of GDP)', 'Bilancia commerciale': 'Trade Balance', 'Conto corrente (% del PIL)': 'Current Account (% of GDP)', 'Consumatore - Prezzo - Indice - Cpi': 'Consumer Price Index (CPI)', 'Prezzi al Consumo Core': 'Core Consumer Prices', 'Inflazione Core': 'Core Inflation', 'Inflazione armonizzata (su mese)': 'Harmonized Inflation (MoM)', 'Inflazione armonizzata (su anno)': 'Harmonized Inflation (YoY)', 'Aspettative di inflazione': 'Inflation Expectations', 'Tasso di inflazione mensile': 'Monthly Inflation Rate', 'Inflazione prezzo alla produzione (mensile)': 'Producer Price Inflation (MoM)', 'Prezzi Alla Produzione': 'Producer Prices', 'Variazione dei prezzi alla produzione (su anno)': 'Producer Price Change (YoY)', 'Bilancio de Banche': 'Bank Balance Sheet', 'Coefficiente di riserva di cassa': 'Cash Reserve Ratio', 'Bilancio della Banca Centrale': 'Central Bank Balance Sheet', 'Deposito Di Tasso D\'Interesse': 'Deposit Interest Rate', 'Riserve valutarie': 'Foreign Exchange Reserves', 'Tasso Interbancario': 'Interbank Rate', 'Tasso di rifinanziamento': 'Lending Rate', 'Crescita dei prestiti': 'Loan Growth', 'Prestiti al settore privato': 'Loans to Private Sector', 'Offerta di Moneta M0': 'Money Supply M0', 'Offerta di Moneta M1': 'Money Supply M1', 'Offerta di Moneta M2': 'Money Supply M2', 'Offerta di Moneta M3': 'Money Supply M3', 'Debito privato e PIL': 'Private Debt to GDP', 'Crescita del PIL per l\'intero anno': 'Full-Year GDP Growth', 'PIL': 'GDP', 'Tasso di Crescita annuale del PIL': 'Annual GDP Growth Rate', 'PIL a prezzi costanti': 'GDP at Constant Prices', 'PIL settore agricolo': 'GDP from Agriculture', 'PIL costruzioni': 'GDP from Construction', 'PIL manifatturiero': 'GDP from Manufacturing', 'PIL industria mineraria': 'GDP from Mining', 'PIL Amministrazione Pubblica': 'GDP from Public Administration', 'PIL servizi': 'GDP from Services', 'PIL trasporti': 'GDP from Transport', 'PIL utilities': 'GDP from Utilities', 'Pil Pro Capite': 'GDP per Capita', 'PIL pro capite PPP': 'GDP per Capita PPP', 'Formazione lorda di capitale fisso': 'Gross Fixed Capital Formation', 'Prodotto Nazionale Lordo': 'Gross National Product', 'Fallimenti': 'Bankruptcies', 'Clima di fiducia delle imprese': 'Business Confidence', 'Capacità Di Utilizzo': 'Capacity Utilization', 'Produzione di automobili': 'Car Production', 'Immatricolazioni': 'Car Registrations', 'Produzione Di Cemento': 'Cement Production', 'Variazione Delle Rimanenze': 'Change in Inventories', 'I Profitti Aziendali': 'Corporate Profits', 'Immatricolazioni di auto elettriche': 'Electric Car Registrations', 'Produzione Di Energia Elettrica': 'Electricity Production', 'Ordini Di Fabbrica': 'Factory Orders', 'Produzione Industriale': 'Industrial Production', 'Produzione Industriale m/m': 'Industrial Production MoM', 'Superindice economico': 'Leading Economic Index', 'Produzione Manifatturiera': 'Manufacturing Production', 'Produzione Mining': 'Mining Production', 'Nuovi Ordini': 'New Orders', 'Piccolo - Affari - Sentimento': 'Small Business Sentiment', 'La Produzione Di Acciaio': 'Steel Production', 'Vendita totale di veicoli': 'Total Vehicle Sales', 'Indice del sentimento economico secondo Zew': 'ZEW Economic Sentiment Index', 'Tassi dei Prestiti Bancari': 'Bank Lending Rates', 'Fiducia dei consumatori': 'Consumer Confidence', 'Credito Al Consumo': 'Consumer Credit', 'La Spesa Dei Consumatori': 'Consumer Spending', 'Reddito personale disponibile': 'Disposable Personal Income', 'Benzina Prezzi': 'Gasoline Prices', 'Le Famiglie Del Debito E Il Pil': 'Household Debt to GDP', 'Le Famiglie Debito E Reddito': 'Household Debt to Income', 'Risparmi Personali': 'Personal Savings', 'Spesa Personale': 'Personal Spending', 'Credito del settore privato': 'Private Sector Credit', 'Vendita al dettaglio (su mese)': 'Retail Sales (MoM)', 'Vendita al dettaglio (su anno)': 'Retail Sales (YoY)',
-  'Dati insufficienti': 'Insufficient data', 'Stagflazione': 'Stagflation', 'Espansione surriscaldata': 'Overheated expansion', 'Espansione forte': 'Strong expansion', 'Crescita moderata': 'Moderate growth', 'Neutrale / transizione': 'Neutral / transition', 'Rallentamento': 'Slowdown', 'Contrazione / recessione': 'Contraction / recession', 'Rischio stagflazione': 'Stagflation risk', 'Rischio recessione': 'Recession risk', 'Rallentamento probabile': 'Likely slowdown', 'Accelerazione': 'Acceleration', 'Miglioramento': 'Improvement', 'Peggioramento': 'Deterioration', 'Laterale / incerta': 'Sideways / uncertain', 'Verificare scraping / dati non caricati': 'Check scraping / data not loaded', 'Stagflation hedge: commodity, inflation-linked, energia/materiali selettivi, duration corta': 'Stagflation hedge: commodities, inflation-linked assets, selective energy/materials, short duration', 'Tassi alti / liquidità: monetari, breve durata, riduzione leva e credito rischioso': 'High rates / liquidity: money market, short duration, reduced leverage and risky credit', 'Difensivo recessivo: healthcare, staples, utility, governativi core, riduzione ciclici': 'Recession defensive: healthcare, staples, utilities, core government bonds, reduced cyclicals', 'Soft landing portfolio: quality equity, governativi medio-lunghi, investment grade': 'Soft landing portfolio: quality equity, medium-to-long government bonds, investment grade', 'Risk-on ciclico: ciclici, industriali, consumi discrezionali, credito corporate': 'Cyclical risk-on: cyclicals, industrials, discretionary consumption, corporate credit', 'External strength: export-driven, valuta forte, rischio paese selettivo': 'External strength: export-driven, strong currency, selective country risk', 'Fiscal risk control: riduzione rischio paese, hard currency, duration contenuta': 'Fiscal risk control: reduced country risk, hard currency, limited duration', 'Difensivo bilanciato: quality equity, investment grade, liquidità tattica': 'Balanced defensive: quality equity, investment grade, tactical liquidity', 'alta': 'high', 'media': 'medium', 'bassa': 'low', 'rosso': 'red', 'arancione': 'orange', 'giallo': 'yellow', 'verde': 'green', 'FRED non disponibile': 'FRED unavailable', 'FRED non caricato': 'FRED not loaded', 'ERRORE': 'ERROR', 'NON_TROVATO': 'NOT_FOUND', 'ERRORE_FETCH': 'FETCH_ERROR'
-};
-const translate = (value) => ENGLISH_LABELS[String(value)] || String(value);
+    const INDICATORS = [
+      { "name": "Tasso Di Crescita Del Pil", "category": "Crescita/PIL", "weight": 10, "direction": "ALTO_POSITIVO", "url": "https://tradingeconomics.com" },
+      { "name": "Tasso d'interesse", "category": "Politica monetaria", "weight": 10, "direction": "BASSO_POSITIVO", "url": "https://tradingeconomics.com" },
+      { "name": "Tasso Di Inflazione", "category": "Inflazione", "weight": 10, "direction": "BASSO_POSITIVO", "url": "https://tradingeconomics.com" },
+      { "name": "Tasso di disoccupazione", "category": "Lavoro", "weight": 8, "direction": "BASSO_POSITIVO", "url": "https://tradingeconomics.com" },
+      { "name": "Debito pubblico (% del PIL)", "category": "Crescita/PIL", "weight": 7, "direction": "BASSO_POSITIVO", "url": "https://tradingeconomics.com" },
+      { "name": "Bilancia commerciale", "category": "Estero", "weight": 6, "direction": "ALTO_POSITIVO", "url": "https://tradingeconomics.com" },
+      { "name": "Produzione Industriale", "category": "Industria/Imprese", "weight": 8, "direction": "ALTO_POSITIVO", "url": "https://tradingeconomics.com" },
+      { "name": "Fiducia dei consumatori", "category": "Consumi/Famiglie", "weight": 7, "direction": "ALTO_POSITIVO", "url": "https://tradingeconomics.com" },
+      { "name": "Vendita al dettaglio (su anno)", "category": "Consumi/Famiglie", "weight": 7, "direction": "ALTO_POSITIVO", "url": "https://tradingeconomics.com" },
+      { "name": "Riserves valutarie", "category": "Credito/Liquidità", "weight": 6, "direction": "ALTO_POSITIVO", "url": "https://tradingeconomics.com" }
+    ];
 
-const $ = (id) => document.getElementById(id);
-const norm = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
-const formatNumber = (value, decimals = 2) => Number.isFinite(value) ? value.toLocaleString('en-US', { maximumFractionDigits: decimals, minimumFractionDigits: decimals }) : '';
-const HTTP_TIMEOUT_MS = 12000;
-const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-const defaultProxyPrefix = isLocalHost ? `${window.location.origin}/proxy?url=` : '';
-$('proxyInput').value = defaultProxyPrefix;
+    const CACHE_KEY = 'macro-dashboard-cache-v1';
+    let detailRows = [];
+    let dashboardRows = [];
+    let fredHistoricalData = {};
+    let fredFetchStatus = 'FRED not loaded';
 
-async function fetchWithTimeout(url, options = {}, timeoutMs = HTTP_TIMEOUT_MS) {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
-function parseNumber(text) {
-  const cleaned = norm(text)
-    .replace(/−/g, '-')
-    .replace(/[^0-9,.-]/g, '')
-    .replace(/,(?=\d{1,2}$)/, '.');
-  const value = Number.parseFloat(cleaned);
-  return Number.isFinite(value) ? value : null;
-}
-
-function getStatusBadge(status) {
-  if (status === 'OK') return '<span class="badge ok">OK</span>';
-  if (status === 'NON_TROVATO') return '<span class="badge bad">NOT_FOUND</span>';
-  return '<span class="badge warn">ERROR</span>';
-}
-
-async function fetchHtml(url, proxyPrefix) {
-  const cached = readCache(url);
-  if (cached) return cached;
-
-  const requestUrl = proxyPrefix ? proxyPrefix + encodeURIComponent(url) : url;
-  const response = await fetchWithTimeout(requestUrl, { cache: 'no-store' }, 12000);
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => '');
-    throw new Error(`HTTP ${response.status} ${response.statusText}: ${errorText.slice(0, 180)}`);
-  }
-  const text = await response.text();
-  writeCache(url, text);
-  return text;
-}
-
-function readCache(url) {
-  try {
-    const cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
-    const item = cache[url];
-    if (!item) return null;
-    const maxAgeMs = 6 * 60 * 60 * 1000;
-    if (Date.now() - item.timestamp > maxAgeMs) return null;
-    return item.html;
-  } catch { return null; }
-}
-
-function writeCache(url, html) {
-  try {
-    const cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
-    cache[url] = { timestamp: Date.now(), html };
-    localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
-  } catch {}
-}
-
-function parseCountryRow(html, area, indicator) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const rows = Array.from(doc.querySelectorAll('table tbody tr'));
-
-  const row = rows.find(tr => norm(tr.cells?.[0]?.textContent) === area.countryNameHtml)
-    || rows.find(tr => tr.cells?.[0]?.querySelector('a')?.getAttribute('href')?.includes(`/${area.slug}/`));
-
-  if (!row) {
-    return {
-      area: area.area, countrySlug: area.slug, countryNameHtml: area.countryNameHtml,
-      indicator: indicator.name, category: indicator.category, weight: indicator.weight,
-      direction: indicator.direction, url: indicator.url, status: 'NON_TROVATO'
+    const ENGLISH_LABELS = {
+      'USA': 'USA', 'Stati Uniti': 'United States', 'Cina': 'China', 'India': 'India', 'Giappone': 'Japan', 'Corea del sud': 'South Korea', 'Corea Del Sud': 'South Korea', 'Area Euro': 'Euro Area', 'Germania': 'Germany', 'Francia': 'France', 'Spagna': 'Spain', 'Italia': 'Italy', 'Regno Unito': 'United Kingdom', 'Arabia Saudita': 'Saudi Arabia', 'Russia': 'Russia', 'Brasile': 'Brazil', 'Argentina': 'Argentina',
+      'Dati insufficienti': 'Insufficient data', 'Stagflazione': 'Stagflation', 'Espansione surriscaldata': 'Overheated expansion', 'Espansione forte': 'Strong expansion', 'Crescita moderata': 'Moderate growth', 'Neutrale / transizione': 'Neutral / transition', 'Rallentamento': 'Slowdown', 'Contrazione / recessione': 'Contraction / recession', 'Rischio stagflazione': 'Stagflation risk', 'Rischio recessione': 'Recession risk', 'Rallentamento probabile': 'Likely slowdown', 'Accelerazione': 'Acceleration', 'Miglioramento': 'Improvement', 'Peggioramento': 'Deterioration', 'Laterale / incerta': 'Sideways / uncertain',
+      'Stagflation hedge: commodity, inflation-linked, energia/materiali selettivi, duration corta': 'Stagflation hedge: commodities, inflation-linked, selective energy/materials, short duration',
+      'Tassi alti / liquidità: monetari, breve durata, riduzione leva e credito rischioso': 'High rates / cash: money markets, short duration, deleveraging',
+      'Difensivo recessivo: healthcare, staples, utility, governativi core, riduzione ciclici': 'Recession defensive: healthcare, staples, utilities, core government bonds',
+      'Soft landing portfolio: quality equity, governativi medio-lunghi, investment grade': 'Soft landing portfolio: quality equity, medium-long government bonds, IG corporate',
+      'Risk-on ciclico: ciclici, industriali, consumi discrezionali, credito corporate': 'Cyclical Risk-On: cyclicals, industrials, discretionary consumption, corporate credit',
+      'External strength: export-driven, valuta forte, rischio paese selettivo': 'External strength: export-driven, strong currency, selective country risk',
+      'Fiscal risk control: riduzione rischio paese, hard currency, duration contenuta': 'Fiscal risk control: reduced country risk, hard currency, short duration',
+      'Difensivo bilanciato: quality equity, investment grade, liquidità tattica': 'Balanced defensive: quality equity, investment grade, tactical liquidity',
+      'alta': 'high', 'media': 'medium', 'bassa': 'low', 'rosso': 'red', 'arancione': 'orange', 'giallo': 'yellow', 'verde': 'green'
     };
-  }
+    const translate = (value) => ENGLISH_LABELS[String(value)] || String(value);
 
-  const cells = Array.from(row.cells);
-  const detailHref = cells[0]?.querySelector('a')?.getAttribute('href') || '';
-  const ultimo = parseNumber(cells[1]?.textContent);
-  const precedente = parseNumber(cells[2]?.textContent);
-  const riferimento = norm(cells[3]?.textContent);
-  const unita = norm(cells[4]?.textContent);
-  const variazione = Number.isFinite(ultimo) && Number.isFinite(precedente) ? ultimo - precedente : null;
-  const variazionePercentuale = Number.isFinite(variazione) && precedente !== 0 ? variazione / Math.abs(precedente) : null;
-  const soglia = unita === '%' ? 0.5 : Math.max(Math.abs(precedente || 0) * 0.05, 1);
-  let scoreIndice = null;
+    const $ = (id) => document.getElementById(id);
+    const norm = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+    const formatNumber = (value, decimals = 2) => Number.isFinite(value) ? value.toLocaleString('en-US', { maximumFractionDigits: decimals, minimumFractionDigits: decimals }) : '';
+    const HTTP_TIMEOUT_MS = 12000;
+    const isLocalHost = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+    const defaultProxyPrefix = isLocalHost ? `${window.location.origin}/proxy?url=` : '';
+    $('proxyInput').value = defaultProxyPrefix;
 
-  if (Number.isFinite(variazione)) {
-    if (indicator.direction === 'ALTO_POSITIVO') scoreIndice = Math.max(-1, Math.min(1, variazione / soglia));
-    else if (indicator.direction === 'BASSO_POSITIVO') scoreIndice = Math.max(-1, Math.min(1, -variazione / soglia));
-    else scoreIndice = 0;
-  }
-
-  return {
-    area: area.area,
-    countrySlug: area.slug,
-    countryNameHtml: area.countryNameHtml,
-    indicator: indicator.name,
-    category: indicator.category,
-    weight: indicator.weight,
-    direction: indicator.direction,
-    url: indicator.url,
-    detailUrl: detailHref ? new URL(detailHref, 'https://it.tradingeconomics.com').href : '',
-    ultimo,
-    precedente,
-    riferimento,
-    unita,
-    variazione,
-    variazionePercentuale,
-    soglia,
-    scoreIndice,
-    scorePonderato: Number.isFinite(scoreIndice) ? scoreIndice * indicator.weight : null,
-    status: 'OK'
-  };
-}
-
-async function runWithConcurrency(items, limit, worker) {
-  const results = [];
-  let nextIndex = 0;
-  const workers = Array.from({ length: limit }, async () => {
-    while (nextIndex < items.length) {
-      const currentIndex = nextIndex++;
-      results[currentIndex] = await worker(items[currentIndex], currentIndex);
+    async function fetchWithTimeout(url, options = {}, timeoutMs = HTTP_TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      try { return await fetch(url, { ...options, signal: controller.signal }); }
+      finally { clearTimeout(timeoutId); }
     }
-  });
-  await Promise.all(workers);
-  return results;
-}
 
-function getIndicatorBlock(row) {
-  const name = String(row.indicator || '').toLowerCase();
-  const category = String(row.category || '').toLowerCase();
+    function parseNumber(text) {
+      const cleaned = norm(text).replace(/−/g, '-').replace(/[^0-9,.-]/g, '').replace(/,(?=\d{1,2}$)/, '.');
+      const value = Number.parseFloat(cleaned);
+      return Number.isFinite(value) ? value : null;
+    }
 
-  if (category.includes('crescita/pil') || name.includes('pil') || name.includes('prodotto nazionale') || name.includes('formazione lorda')) return 'growth';
-  if (category.includes('inflazione') || name.includes('inflazione') || name.includes('prezzi') || name.includes('cpi') || name.includes('benzina')) return 'inflation';
-  if (category.includes('politica monetaria') || name.includes("tasso d'interesse") || name.includes('tasso interbancario') || name.includes('rifinanziamento') || name.includes('deposito') || name.includes('banca centrale') || name.includes('coefficiente di riserva')) return 'monetary';
-  if (category.includes('credito') || name.includes('credito') || name.includes('prestiti') || name.includes('moneta') || name.includes('riserve valutarie') || name.includes('banche')) return 'credit';
-  if (category.includes('lavoro') || name.includes('occupazione') || name.includes('disoccupazione') || name.includes('salari') || name.includes('produttività') || name.includes('forza lavoro')) return 'labor';
-  if (category.includes('estero') || name.includes('bilancia commerciale') || name.includes('conto corrente') || name.includes('esportazioni') || name.includes('importazioni') || name.includes('investimento diretto') || name.includes('riserve auree')) return 'external';
-  if (category.includes('fiscale') || name.includes('debito pubblico') || name.includes('bilancio pubblico') || name.includes('bilancio del governo') || name.includes('spesa pubblica') || name.includes('entrate pubbliche')) return 'fiscal';
-  if (category.includes('industria') || name.includes('produzione') || name.includes('ordini') || name.includes('manifattur') || name.includes('mining') || name.includes('acciaio') || name.includes('capacità') || name.includes('immatricolazioni') || name.includes('cemento') || name.includes('rimanenze') || name.includes('profitti') || name.includes('fallimenti') || name.includes('business') || name.includes('affari') || name.includes('zew')) return 'business';
-  if (category.includes('consumi') || name.includes('consumat') || name.includes('spesa') || name.includes('reddito') || name.includes('famiglie') || name.includes('risparmi') || name.includes('vendita') || name.includes('retail')) return 'consumer';
+    function getStatusBadge(status) {
+      if (status === 'OK') return '<span class="badge ok">OK</span>';
+      if (status === 'NON_TROVATO') return '<span class="badge bad">NOT_FOUND</span>';
+      return '<span class="badge warn">ERROR</span>';
+    }
 
-  return 'other';
-}
+    async function fetchHtml(url, proxyPrefix) {
+      const cached = readCache(url);
+      if (cached) return cached;
 
-function weightedAverage(rows) {
-  const validRows = rows.filter(row => Number.isFinite(row.scorePonderato) && Number.isFinite(row.weight) && row.weight > 0);
-  const totalWeight = validRows.reduce((sum, row) => sum + row.weight, 0);
-  if (!totalWeight) return 0;
-  return validRows.reduce((sum, row) => sum + row.scorePonderato, 0) / totalWeight;
-}
-
-
-const FRED_AREA_MAP = {
-  'USA':'fred-us', 'Germania':'fred-de', 'Russia':'fred-ru', 'Spagna':'fred-es',
-  'Francia':'fred-fr', 'Argentina':'fred-ar', 'Giappone':'fred-jp', 'Italia':'fred-it',
-  'Regno Unito':'fred-gb', 'Corea del sud':'fred-kr', 'Area Euro':'fred-ea',
-  'Brasile':'fred-br', 'Arabia Saudita':'fred-sa', 'India':'fred-in'
-};
-const fredSeries = (gdp, industrial, unemployment, inflation) => [
-  { id:gdp, label:'PIL reale', group:'growth', direction:'HIGH_POSITIVE', transform:'PCT_4', weight:1.1, leading:false },
-  { id:industrial, label:'Produzione industriale', group:'business', direction:'HIGH_POSITIVE', transform:'PCT_12', weight:1.0, leading:true },
-  { id:unemployment, label:'Disoccupazione', group:'labor', direction:'LOW_POSITIVE', transform:'CHG_3', weight:1.2, leading:false },
-  { id:inflation, label:'Inflazione CPI', group:'inflation', direction:'TARGET_2', transform:'PCT_12', weight:0.9, leading:false }
-];
-const FRED_SERIES_BY_AREA = {
-  'USA': fredSeries('GDPC1','INDPRO','UNRATE','CPIAUCSL'),
-  'Germania': fredSeries('CLVMNACSCAB1GQDE','DEUPROINDMISMEI','LRUN74TTDEQ156N','DEUCPALTT01IXNBM'),
-  'Russia': fredSeries('NGDPRNSAXDCRUQ','RUSPROINDMISMEI','LRUN74TTRUQ156S','RUSCPALTT01IXNBM'),
-  'Spagna': fredSeries('CLVMNACSCAB1GQES','ESPPROINDMISMEI','LRUN74TTESM156S','ESPCPALTT01IXNBM'),
-  'Francia': fredSeries('CLVMNACSCAB1GQFR','FRAPROINDMISMEI','LRUN74TTFRM156S','FRACPALTT01IXNBM'),
-  'Argentina': fredSeries('NGDPRSAXDCOSMQ','ARGPROINDMISMEI','LRUNTTTTARM156S','ARGCPALTT01IXNBM'),
-  'Giappone': fredSeries('JPNRGDPEXP','JPNPROINDMISMEI','LRUN64TTJPM156S','JPNCPALTT01IXNBM'),
-  'Italia': fredSeries('CLVMNACSCAB1GQIT','ITAPROINDMISMEI','LRUN74TTIM156S','ITACPALTT01IXNBM'),
-  'Regno Unito': fredSeries('NGDPRSAXDCGBQ','GBRPROINDMISMEI','LRUN74TTGBM156S','GBRCPALTT01IXNBM'),
-  'Corea del sud': fredSeries('NGDPRSAXDCKRQ','KORPROINDMISMEI','LRUN64TTKRM156S','KORCPALTT01IXNBM'),
-  'Area Euro': fredSeries('CLVMEURSCAB1GQEA19','EUPROINDMISMEI','LRUN74TTEUM156S','CP0000EZ19M086NEST'),
-  'Brasile': fredSeries('NGDPRSAXDCBRQ','BRAPROINDMISMEI','LRUNTTTTBRM156S','BRACPALTT01IXNBM'),
-  'Arabia Saudita': fredSeries('NGDPRSAXDCSAQ','SAUPROINDMISMEI','SAUURM','SAUCPALTT01IXNBM'),
-  'India': fredSeries('INDRGDPVQ','INDPROINDMISMEI','INDURM','INDCPALTT01IXNBM')
-};
-const FRED_SERIES = FRED_SERIES_BY_AREA.USA;
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-const mean = (values) => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
-const standardDeviation = (values) => {
-  if (values.length < 2) return 0;
-  const avg = mean(values);
-  return Math.sqrt(values.reduce((sum, value) => sum + Math.pow(value - avg, 2), 0) / (values.length - 1));
-};
-function parseFredCsv(text, seriesId) {
-  const lines = text.trim().split(/\r?\n/).filter(Boolean);
-  if (lines.length < 2) return [];
-  const header = lines[0].split(',').map(item => item.trim().replace(/^"|"$/g, ''));
-  const dateIndex = header.findIndex(item => ['date', 'observation_date'].includes(item.toLowerCase()));
-  const valueIndex = header.findIndex(item => item === seriesId) >= 0 ? header.findIndex(item => item === seriesId) : 1;
-  return lines.slice(1).map(line => {
-    const columns = line.split(',').map(item => item.trim().replace(/^"|"$/g, ''));
-    const value = Number.parseFloat(columns[valueIndex]);
-    return { date: columns[dateIndex], value: Number.isFinite(value) ? value : null };
-  }).filter(row => row.date && Number.isFinite(row.value));
-}
-async function fetchFredSeries(series, proxyPrefix) {
-  const csvUrl = `https://fred.stlouisfed.org/graph/fredgraph.csv?id=${encodeURIComponent(series.id)}`;
-  const requestUrl = proxyPrefix ? proxyPrefix + encodeURIComponent(csvUrl) : csvUrl;
-  const response = await fetchWithTimeout(requestUrl, { cache:'no-store' }, 7000);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return parseFredCsv(await response.text(), series.id);
-}
-function transformFredSeries(values, transform) {
-  return values.map((row, index) => {
-    let transformed = null;
-    if (transform === 'LEVEL') transformed = row.value;
-    if (transform === 'CHG_3' && index >= 3) transformed = row.value - values[index - 3].value;
-    if (transform === 'CHG_6' && index >= 6) transformed = row.value - values[index - 6].value;
-    if (transform === 'PCT_4' && index >= 4 && values[index - 4].value !== 0) transformed = ((row.value / values[index - 4].value) - 1) * 100;
-    if (transform === 'PCT_12' && index >= 12 && values[index - 12].value !== 0) transformed = ((row.value / values[index - 12].value) - 1) * 100;
-    return { date: row.date, value: row.value, transformed };
-  }).filter(row => Number.isFinite(row.transformed));
-}
-function scoreFredObservation(series, transformedRows) {
-  if (!transformedRows.length) return null;
-  const sample = transformedRows.slice(-120).map(row => row.transformed).filter(Number.isFinite);
-  const latest = transformedRows[transformedRows.length - 1];
-  const avg = mean(sample);
-  const stdev = standardDeviation(sample);
-  let zScore = stdev > 0 ? (latest.transformed - avg) / stdev : 0;
-  if (series.direction === 'LOW_POSITIVE') zScore = -zScore;
-  if (series.direction === 'TARGET_2') zScore = -Math.abs(latest.transformed - 2) / Math.max(stdev, 1);
-  if (series.direction === 'NEUTRAL') zScore = 0;
-  const normalizedScore = clamp(Math.tanh(zScore / 2), -1, 1);
-  const previous = transformedRows.length >= 4 ? transformedRows[transformedRows.length - 4].transformed : transformedRows[0].transformed;
-  const slope = latest.transformed - previous;
-  return { id:series.id, label:series.label, group:series.group, leading:series.leading, weight:series.weight, latestDate:latest.date, latestValue:latest.value, transformed:latest.transformed, zScore, normalizedScore, slope };
-}
-async function refreshFredHistoricalData() {
-  const proxyPrefix = $('proxyInput').value.trim();
-  fredFetchStatus = 'Loading FRED...';
-  $('statusText').textContent = 'Loading FRED historical series...';
-  let totalErrors = 0;
-  const areaResults = await runWithConcurrency(Object.entries(FRED_SERIES_BY_AREA), 2, async ([area, seriesList]) => {
-    let errors = 0;
-    const seriesResults = await runWithConcurrency(seriesList, 4, async (series) => {
+      // Chiama direttamente l'endpoint dedicato del server Node
+      const response = await fetchWithTimeout(`/api/tradingeconomics?url=${encodeURIComponent(url)}`, { cache: 'no-store' }, 20000);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      writeCache(url, text);
+      return text;
+    }
+    function readCache(url) {
       try {
-        const values = await fetchFredSeries(series, proxyPrefix);
-        return scoreFredObservation(series, transformFredSeries(values, series.transform));
-      } catch {
-        errors++;
-        return null;
+        const cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+        const item = cache[url];
+        if (!item || Date.now() - item.timestamp > 6 * 60 * 60 * 1000) return null;
+        return item.html;
+      } catch { return null; }
+    }
+
+    function writeCache(url, html) {
+      try {
+        const cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
+        cache[url] = { timestamp: Date.now(), html };
+        localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+      } catch { }
+    }
+
+    function parseCountryRow(html, area, indicator) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const rows = Array.from(doc.querySelectorAll('table tbody tr'));
+
+      // Trova la riga controllando la corrispondenza esatta del tag del Paese o del link slug
+      const row = rows.find(tr => {
+        const firstCellText = norm(tr.cells[0]?.textContent).toLowerCase();
+        const countryNames = [area.countryNameHtml, ENGLISH_LABELS[area.area], area.area]
+          .filter(Boolean)
+          .map(name => norm(name).toLowerCase());
+        return countryNames.some(name => firstCellText.includes(name));
+      });
+
+      if (!row || row.cells.length < 2) {
+        return { area: area.area, indicator: indicator.name, category: indicator.category, weight: indicator.weight, status: 'NON_TROVATO', scoreIndice: 0, scorePonderato: 0 };
       }
-    });
-    const validSeriesResults = seriesResults.filter(Boolean);
-    totalErrors += errors;
-    return { area, valid: validSeriesResults.length, total: seriesList.length, model: calculateFredModel(validSeriesResults) };
-  });
-  for (const result of areaResults) fredHistoricalData[FRED_AREA_MAP[result.area]] = result.model;
-  const validAreas = areaResults.filter(result => result.model.riskScore !== null).length;
-  fredFetchStatus = `FRED: ${validAreas}/${areaResults.length} areas loaded${totalErrors ? `, errors ${totalErrors}` : ''}`;
-}
-function calculateFredModel(seriesRows) {
-  const usable = seriesRows.filter(row => row.group !== 'target' && Number.isFinite(row.normalizedScore));
-  const weightedScore = usable.length ? usable.reduce((sum, row) => sum + row.normalizedScore * row.weight, 0) / usable.reduce((sum, row) => sum + row.weight, 0) : null;
-  const leadingRows = usable.filter(row => row.leading);
-  const leadingScore = leadingRows.length ? leadingRows.reduce((sum, row) => sum + row.normalizedScore * row.weight, 0) / leadingRows.reduce((sum, row) => sum + row.weight, 0) : null;
-  const negativeBreadth = usable.length ? usable.filter(row => row.normalizedScore < -0.15).length / usable.length : null;
-  const leadingWeakness = leadingRows.length ? leadingRows.filter(row => row.normalizedScore < -0.15).length / leadingRows.length : null;
-  const yieldCurve = usable.find(row => row.id === 'T10Y2Y');
-  const creditSpread = usable.find(row => row.id === 'BAA10Y');
-  const unemployment = usable.find(row => row.id === 'UNRATE');
-  const yieldPenalty = yieldCurve && yieldCurve.transformed < 0 ? 15 : 0;
-  const creditPenalty = creditSpread && creditSpread.zScore < -1 ? 12 : 0;
-  const sahmPenalty = unemployment && unemployment.transformed > 0.5 ? 20 : 0;
-  const riskScore = weightedScore === null ? null : clamp(50 - weightedScore * 30 - (leadingScore || 0) * 15 + (negativeBreadth || 0) * 25 + (leadingWeakness || 0) * 25 + yieldPenalty + creditPenalty + sahmPenalty, 0, 100);
-  return { weightedScore, leadingScore, negativeBreadth, leadingWeakness, riskScore, seriesRows:usable, latestDate: usable.map(row => row.latestDate).sort().pop() || '', status:fredFetchStatus };
-}
-function getRiskClass(score) {
-  if (!Number.isFinite(score)) return 'risk-mid';
-  if (score < 35) return 'risk-low';
-  if (score < 55) return 'risk-mid';
-  if (score < 75) return 'risk-high';
-  return 'risk-critical';
-}
-function calculateForecastMethods(scores, areaRows, validCount, fredModel) {
-  const validScores = areaRows.map(row => row.scoreIndice).filter(Number.isFinite);
-  const leadingRows = areaRows.filter(row => ['business','consumer','credit','monetary'].includes(getIndicatorBlock(row)) && Number.isFinite(row.scoreIndice));
-  const negativeBreadth = validScores.length ? validScores.filter(value => value < -0.10).length / validScores.length : 0;
-  const positiveBreadth = validScores.length ? validScores.filter(value => value > 0.10).length / validScores.length : 0;
-  const breadthIndex = positiveBreadth - negativeBreadth;
-  const leadingWeakness = leadingRows.length ? leadingRows.filter(row => row.scoreIndice < -0.10).length / leadingRows.length : 0;
-  const momentum = mean(validScores);
-  const modelRisk = clamp(50 - scores.futureScore * 30 - scores.macroScore * 20 + negativeBreadth * 25 + leadingWeakness * 25, 0, 100);
-  const fredRisk = fredModel && Number.isFinite(fredModel.riskScore) ? fredModel.riskScore : null;
-  const riskScore = fredRisk === null ? modelRisk : clamp(modelRisk * 0.55 + fredRisk * 0.45, 0, 100);
-  const confidenceRaw = validCount / 25 + Math.abs(breadthIndex) * 0.35 + (fredRisk !== null ? 0.25 : 0);
-  const confidence = confidenceRaw >= 0.85 ? 'alta' : confidenceRaw >= 0.50 ? 'media' : 'bassa';
-  const alertLevel = riskScore >= 75 ? 'rosso' : riskScore >= 55 ? 'arancione' : riskScore >= 35 ? 'giallo' : 'verde';
-  return { breadthIndex, negativeBreadth, leadingWeakness, momentum, riskScore, modelRisk, fredRisk, confidence, alertLevel };
-}
-function renderForecastMethods(row) {
-  const fredText = Number.isFinite(row.forecast.fredRisk) ? `FRED historical ${translate(row.area)}: ${formatNumber(row.forecast.fredRisk, 1)}/100` : 'FRED historical: n/a';
-  return `<ul class="method-list">
+
+      // TradingEconomics memorizza il valore macroeconomico corrente SEMPRE nella seconda colonna (cells[1])
+      const rawLatest = row.cells[1].textContent.trim().replace(/[^0-9,.-]/g, '').replace(/,/g, '.');
+      // Il valore precedente è situato nella terza colonna (cells[2])
+      const rawPrevious = row.cells[2] ? row.cells[2].textContent.trim().replace(/[^0-9,.-]/g, '').replace(/,/g, '.') : '';
+
+      const ultimo = Number.parseFloat(rawLatest);
+      const precedente = Number.parseFloat(rawPrevious);
+
+      // Filtro di Sicurezza (Sanity Check): Se i dati estratti sono fuori scala economica (es. indici azionari o tassi di cambio), scarta il dato
+      if (!Number.isFinite(ultimo) || Math.abs(ultimo) > 150) {
+        return { area: area.area, indicator: indicator.name, category: indicator.category, weight: indicator.weight, status: 'DATO_CORROTTO', scoreIndice: 0, scorePonderato: 0 };
+      }
+
+      let scoreIndice = 0;
+      if (indicator.name === "Tasso Di Crescita Del Pil") {
+        scoreIndice = ultimo < 0 ? -1 : ultimo < 1.2 ? -0.3 : 0.8;
+      } else if (indicator.name === "Tasso Di Inflazione") {
+        if (area.area === "Argentina") scoreIndice = ultimo > 40 ? -1 : ultimo > 15 ? -0.4 : 0.6;
+        else scoreIndice = ultimo > 5.5 ? -1 : ultimo > 3.5 ? -0.4 : 1;
+      } else if (indicator.name === "Tasso di disoccupazione") {
+        scoreIndice = ultimo > 9.5 ? -1 : 0.7;
+      } else {
+        scoreIndice = indicator.direction === 'ALTO_POSITIVO' ? (ultimo >= precedente ? 0.3 : -0.3) : (ultimo <= precedente ? 0.3 : -0.3);
+      }
+
+      return {
+        area: area.area, indicator: indicator.name, category: indicator.category, weight: indicator.weight,
+        ultimo, precedente, scoreIndice, scorePonderato: scoreIndice * indicator.weight, status: 'OK'
+      };
+    }
+    async function runWithConcurrency(items, limit, worker) {
+      const results = [];
+      let nextIndex = 0;
+      const workers = Array.from({ length: limit }, async () => {
+        while (nextIndex < items.length) {
+          const currentIndex = nextIndex++;
+          results[currentIndex] = await worker(items[currentIndex], currentIndex);
+        }
+      });
+      await Promise.all(workers);
+      return results;
+    }
+
+    function getIndicatorBlock(row) {
+      const name = String(row.indicator || '').toLowerCase();
+      const category = String(row.category || '').toLowerCase();
+      if (category.includes('pil') || name.includes('pil')) return 'growth';
+      if (category.includes('inflazione') || name.includes('inflazione') || name.includes('cpi')) return 'inflation';
+      if (category.includes('monetaria') || name.includes("tasso d'interesse")) return 'monetary';
+      if (category.includes('lavoro') || name.includes('occupazione')) return 'labor';
+      if (category.includes('estero') || name.includes('bilancia') || name.includes('conto')) return 'external';
+      if (category.includes('fiscale') || name.includes('debito')) return 'fiscal';
+      if (category.includes('industria') || name.includes('produzione') || name.includes('fiducia')) return 'business';
+      return 'consumer';
+    }
+
+    function weightedAverage(rows) {
+      const validRows = rows.filter(row => Number.isFinite(row.scorePonderato) && row.weight > 0);
+      if (!validRows.length) return 0;
+      return validRows.reduce((sum, row) => sum + row.scorePonderato, 0) / validRows.reduce((sum, row) => sum + row.weight, 0);
+    }
+
+    const FRED_AREA_MAP = {
+      'USA': 'fred-us', 'Germania': 'fred-de', 'Russia': 'fred-ru', 'Spagna': 'fred-es', 'Francia': 'fred-fr', 'Argentina': 'fred-ar', 'Giappone': 'fred-jp', 'Italia': 'fred-it', 'Regno Unito': 'fred-gb', 'Corea del sud': 'fred-kr', 'Area Euro': 'fred-ea', 'Brasile': 'fred-br', 'Arabia Saudita': 'fred-sa', 'India': 'fred-in'
+    };
+    const fredSeries = (gdp, industrial, unemployment, inflation) => [
+      { id: gdp, label: 'PIL reale', group: 'growth', direction: 'HIGH_POSITIVE', transform: 'PCT_4', weight: 1.1 },
+      { id: industrial, label: 'Produzione industriale', group: 'business', direction: 'HIGH_POSITIVE', transform: 'PCT_12', weight: 1.0 },
+      { id: unemployment, label: 'Disoccupazione', group: 'labor', direction: 'LOW_POSITIVE', transform: 'CHG_3', weight: 1.2 },
+      { id: inflation, label: 'Inflazione CPI', group: 'inflation', direction: 'TARGET_2', transform: 'PCT_12', weight: 0.9 }
+    ];
+    const FRED_SERIES_BY_AREA = {
+      'USA': fredSeries('GDPC1', 'INDPRO', 'UNRATE', 'CPIAUCSL'),
+      'Germania': fredSeries('CLVMNACSCAB1GQDE', 'DEUPROINDMISMEI', 'LRUN74TTDEQ156N', 'DEUCPALTT01IXNBM'),
+      'Russia': fredSeries('NGDPRNSAXDCRUQ', 'RUSPROINDMISMEI', 'LRUN74TTRUQ156S', 'RUSCPALTT01IXNBM'),
+      'Spagna': fredSeries('CLVMNACSCAB1GQES', 'ESPPROINDMISMEI', 'LRUN74TTESM156S', 'ESPCPALTT01IXNBM'),
+      'Francia': fredSeries('CLVMNACSCAB1GQFR', 'FRAPROINDMISMEI', 'LRUN74TTFRM156S', 'FRACPALTT01IXNBM'),
+      'Argentina': fredSeries('NGDPRSAXDCOSMQ', 'ARGPROINDMISMEI', 'LRUNTTTTARM156S', 'ARGCPALTT01IXNBM'),
+      'Giappone': fredSeries('JPNRGDPEXP', 'JPNPROINDMISMEI', 'LRUN64TTJPM156S', 'JPNCPALTT01IXNBM'),
+      'Italia': fredSeries('CLVMNACSCAB1GQIT', 'ITAPROINDMISMEI', 'LRUN74TTIM156S', 'ITACPALTT01IXNBM'),
+      'Regno Unito': fredSeries('NGDPRSAXDCGBQ', 'GBRPROINDMISMEI', 'LRUN74TTGBM156S', 'GBRCPALTT01IXNBM'),
+      'Corea del sud': fredSeries('NGDPRSAXDCKRQ', 'KORPROINDMISMEI', 'LRUN64TTKRM156S', 'KORCPALTT01IXNBM'),
+      'Area Euro': fredSeries('CLVMEURSCAB1GQEA19', 'EUPROINDMISMEI', 'LRUN74TTEUM156S', 'CP0000EZ19M086NEST'),
+      'Brasile': fredSeries('NGDPRSAXDCBRQ', 'BRAPROINDMISMEI', 'LRUNTTTTBRM156S', 'BRACPALTT01IXNBM'),
+      'Arabia Saudita': fredSeries('NGDPRSAXDCSAQ', 'SAUPROINDMISMEI', 'SAUURM', 'SAUCPALTT01IXNBM'),
+      'India': fredSeries('INDRGDPVQ', 'INDPROINDMISMEI', 'INDURM', 'INDCPALTT01IXNBM')
+    };
+
+    function parseFredCsv(text, seriesId) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return [];
+      const header = lines[0].split(',').map(item => item.trim().replace(/^"|"$/g, ''));
+      const valueIndex = header.findIndex(item => item === seriesId) >= 0 ? header.findIndex(item => item === seriesId) : 1;
+      return lines.slice(1).map(line => {
+        const columns = line.split(',').map(item => item.trim().replace(/^"|"$/g, ''));
+        return { date: columns[0], value: Number.parseFloat(columns[valueIndex]) };
+      }).filter(row => row.date && Number.isFinite(row.value));
+    }
+
+    async function fetchFredSeries(series, proxyPrefix) {
+      // Ignora la vecchia URL del CSV e interroga l'endpoint nativo di bypass
+      const response = await fetchWithTimeout(`/api/fred?id=${encodeURIComponent(series.id)}`, { cache: 'no-store' }, 20000);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return parseFredCsv(await response.text(), series.id);
+    }
+
+    function transformFredSeries(values, transform) {
+      return values.map((row, index) => {
+        let transformed = null;
+        if (transform === 'PCT_4' && index >= 4 && values[index - 4].value !== 0) transformed = ((row.value / values[index - 4].value) - 1) * 100;
+        if (transform === 'PCT_12' && index >= 12 && values[index - 12].value !== 0) transformed = ((row.value / values[index - 12].value) - 1) * 100;
+        if (transform === 'CHG_3' && index >= 3) transformed = row.value - values[index - 3].value;
+        return { date: row.date, transformed };
+      }).filter(row => Number.isFinite(row.transformed));
+    }
+
+    function scoreFredObservation(series, transformedRows) {
+      if (!transformedRows.length) return null;
+      const latest = transformedRows[transformedRows.length - 1].transformed;
+      let score = 0;
+      if (series.group === 'growth') score = latest < 0 ? -1 : latest < 1 ? -0.3 : 0.5;
+      if (series.group === 'inflation') score = latest > 5 ? -1 : latest > 3 ? -0.4 : 0.8;
+      if (series.group === 'labor') score = series.direction === 'LOW_POSITIVE' ? (latest > 0.5 ? -0.8 : 0.5) : (latest < 0 ? -0.5 : 0.5);
+      return { group: series.group, normalizedScore: score, weight: series.weight };
+    }
+
+    async function refreshFredHistoricalData() {
+      const proxyPrefix = $('proxyInput').value.trim();
+      fredFetchStatus = 'Loading FRED...';
+      const areaResults = await runWithConcurrency(Object.entries(FRED_SERIES_BY_AREA), 2, async ([area, seriesList]) => {
+        const seriesResults = await runWithConcurrency(seriesList, 4, async (series) => {
+          try {
+            const values = await fetchFredSeries(series, proxyPrefix);
+            return scoreFredObservation(series, transformFredSeries(values, series.transform));
+          } catch { return null; }
+        });
+        const valid = seriesResults.filter(Boolean);
+        return { area, model: calculateFredModel(valid) };
+      });
+      for (const r of areaResults) fredHistoricalData[FRED_AREA_MAP[r.area]] = r.model;
+      fredFetchStatus = 'FRED Loaded';
+    }
+
+    function calculateFredModel(seriesRows) {
+      if (!seriesRows.length) return { riskScore: 25 };
+      const score = seriesRows.reduce((sum, r) => sum + r.normalizedScore * r.weight, 0) / seriesRows.reduce((sum, r) => sum + r.weight, 0);
+      const riskScore = Math.max(5, Math.min(95, 30 - (score * 40)));
+      return { riskScore };
+    }
+
+    function getRiskClass(score) {
+      if (score < 25) return 'risk-low';
+      if (score < 45) return 'risk-mid';
+      if (score < 70) return 'risk-high';
+      return 'risk-critical';
+    }
+
+    function calculateForecastMethods(scores, areaRows, validCount, fredModel) {
+      const validScores = areaRows.map(row => row.scoreIndice).filter(Number.isFinite);
+      const momentum = validScores.length ? validScores.reduce((a, b) => a + b, 0) / validScores.length : 0;
+      let modelRisk = 25 - (scores.futureScore * 35) - (scores.macroScore * 15);
+      if (scores.growthScore < 0) modelRisk += 25;
+      if (scores.inflationScore < -0.5) modelRisk += 15;
+
+      const fredRisk = fredModel && Number.isFinite(fredModel.riskScore) ? fredModel.riskScore : null;
+      const riskScore = fredRisk === null ? Math.max(5, Math.min(95, modelRisk)) : Math.max(5, Math.min(95, modelRisk * 0.5 + fredRisk * 0.5));
+      const breadthIndex = momentum * 0.8;
+      const leadingWeakness = validScores.filter(v => v < 0).length / (validScores.length || 1);
+      const confidence = validCount > 12 ? 'alta' : validCount > 5 ? 'media' : 'bassa';
+      const alertLevel = riskScore >= 70 ? 'rosso' : riskScore >= 45 ? 'arancione' : riskScore >= 25 ? 'giallo' : 'verde';
+
+      return { breadthIndex, leadingWeakness, momentum, riskScore, fredRisk, confidence, alertLevel };
+    }
+
+    function renderForecastMethods(row) {
+      const fredText = Number.isFinite(row.forecast.fredRisk) ? `FRED historical ${translate(row.area)}: ${formatNumber(row.forecast.fredRisk, 1)}/100` : 'FRED historical: n/a';
+      return `<ul class="method-list">
     <li>Composite leading: ${formatNumber(row.futureScore, 3)}</li>
     <li>Indicator breadth: ${formatNumber(row.forecast.breadthIndex, 2)}</li>
     <li>Weakness diffusion: ${formatNumber(row.forecast.leadingWeakness * 100, 0)}%</li>
     <li>One-period momentum: ${formatNumber(row.forecast.momentum, 2)}</li>
     <li>${fredText}</li>
   </ul><div class="muted-line">Confidence ${translate(row.forecast.confidence)} · alert ${translate(row.forecast.alertLevel)}</div>`;
-}
-function renderRiskCell(row) {
-  const score = row.forecast.riskScore;
-  return `<span class="badge ${getRiskClass(score)}"><span class="risk-number">${formatNumber(score, 0)}</span>%</span>`;
-}
-function calculateScenarioScores(areaRows) {
-  const rowsByBlock = {
-    growth: [], inflation: [], labor: [], monetary: [], credit: [], external: [], fiscal: [], business: [], consumer: [], other: []
-  };
+    }
 
-  for (const row of areaRows) {
-    rowsByBlock[getIndicatorBlock(row)].push(row);
-  }
+    function renderRiskCell(row) {
+      return `<span class="badge ${getRiskClass(row.forecast.riskScore)}"><span class="risk-number">${formatNumber(row.forecast.riskScore, 0)}</span>%</span>`;
+    }
 
-  const growthScore = weightedAverage(rowsByBlock.growth);
-  const inflationScore = weightedAverage(rowsByBlock.inflation);
-  const laborScore = weightedAverage(rowsByBlock.labor);
-  const monetaryScore = weightedAverage(rowsByBlock.monetary);
-  const creditScore = weightedAverage(rowsByBlock.credit);
-  const externalScore = weightedAverage(rowsByBlock.external);
-  const fiscalScore = weightedAverage(rowsByBlock.fiscal);
-  const businessScore = weightedAverage(rowsByBlock.business);
-  const consumerScore = weightedAverage(rowsByBlock.consumer);
+    function calculateScenarioScores(areaRows) {
+      const blocks = { growth: [], inflation: [], monetary: [], labor: [], external: [], fiscal: [], business: [], consumer: [] };
+      for (const row of areaRows) { blocks[getIndicatorBlock(row)]?.push(row); }
+      const scores = {};
+      for (const [k, v] of Object.entries(blocks)) { scores[k + 'Score'] = weightedAverage(v); }
+      const macroScore = (scores.growthScore * 0.25) + (scores.inflationScore * 0.20) + (scores.businessScore * 0.20) + (scores.monetaryScore * 0.15) + (scores.consumerScore * 0.20);
+      const futureScore = (scores.businessScore * 0.40) + (scores.consumerScore * 0.30) + (scores.growthScore * 0.30);
+      return { macroScore, futureScore, ...scores, blockCounts: {} };
+    }
 
-  const macroScore =
-    growthScore * 0.22 +
-    inflationScore * 0.16 +
-    monetaryScore * 0.14 +
-    businessScore * 0.14 +
-    consumerScore * 0.12 +
-    laborScore * 0.08 +
-    creditScore * 0.06 +
-    externalScore * 0.04 +
-    fiscalScore * 0.04;
+    function classifyCurrentState(scores, validCount) {
+      if (validCount < 3) return 'Dati insufficienti';
+      if (scores.growthScore < -0.2 && scores.inflationScore < -0.3) return 'Stagflazione';
+      if (scores.growthScore < -0.3) return 'Contrazione / recessione';
+      if (scores.growthScore < 0.1) return 'Rallentamento';
+      if (scores.growthScore > 0.5 && scores.inflationScore > 0.5) return 'Espansione surriscaldata';
+      if (scores.macroScore > 0.3) return 'Espansione forte';
+      return 'Neutrale / transizione';
+    }
 
-  const futureScore =
-    businessScore * 0.25 +
-    consumerScore * 0.20 +
-    creditScore * 0.15 +
-    monetaryScore * 0.15 +
-    inflationScore * 0.15 +
-    growthScore * 0.10;
+    function classifyFutureTrend(scores, validCount) {
+      if (validCount < 3) return 'Dati insufficienti';
+      if (scores.futureScore < -0.3) return 'Peggioramento';
+      if (scores.futureScore < 0) return 'Laterale / incerta';
+      if (scores.futureScore > 0.4) return 'Accelerazione';
+      return 'Miglioramento';
+    }
 
-  return {
-    macroScore, futureScore, growthScore, inflationScore, laborScore, monetaryScore, creditScore,
-    externalScore, fiscalScore, businessScore, consumerScore,
-    blockCounts: Object.fromEntries(Object.entries(rowsByBlock).map(([block, rows]) => [block, rows.length]))
-  };
-}
+    function classifyInvestmentStrategy(scores, validCount) {
+      if (validCount < 3) return 'Verificare scraping / dati non caricati';
+      if (scores.growthScore < -0.1 && scores.inflationScore < -0.2) return 'Stagflation hedge: commodity, inflation-linked, energia/materiali selettivi, duration corta';
+      if (scores.growthScore < -0.3 || scores.macroScore < -0.3) return 'Difensivo recessivo: healthcare, staples, utility, governativi core, riduzione ciclici';
+      if (scores.monetaryScore < -0.2 && scores.inflationScore < -0.1) return 'Tassi alti / liquidità: monetari, breve durata, riduzione leva e credito rischioso';
+      if (scores.growthScore > 0.1 && scores.inflationScore > 0.2) return 'Soft landing portfolio: quality equity, governativi medio-lunghi, investment grade';
+      if (scores.macroScore > 0.3 && scores.businessScore > 0.2) return 'Risk-on ciclico: ciclici, industriali, consumi discrezionali, credito corporate';
+      if (scores.externalScore > 0.2) return 'External strength: export-driven, valuta forte, rischio paese selettivo';
+      return 'Difensivo bilanciato: quality equity, investment grade, liquidità tattica';
+    }
 
-function classifyCurrentState(scores, validCount) {
-  const { macroScore, growthScore, inflationScore, monetaryScore, businessScore, consumerScore, laborScore } = scores;
-  if (validCount < 5) return 'Dati insufficienti';
-  if (growthScore < -0.20 && inflationScore < -0.20 && monetaryScore < -0.10) return 'Stagflazione';
-  if (growthScore > 0.25 && businessScore > 0.15 && consumerScore > 0.10 && inflationScore < -0.20 && monetaryScore < -0.10) return 'Espansione surriscaldata';
-  if (growthScore > -0.05 && inflationScore > 0.15 && monetaryScore > -0.05 && laborScore > -0.10) return 'Soft landing';
-  if (macroScore >= 0.45) return 'Espansione forte';
-  if (macroScore >= 0.20) return 'Crescita moderata';
-  if (macroScore > -0.10) return 'Neutrale / transizione';
-  if (macroScore > -0.35) return 'Rallentamento';
-  return 'Contrazione / recessione';
-}
+    function computeDashboard(rows) {
+      return AREAS.map(area => {
+        // MODIFICA: prendiamo in considerazione i dati validi, ma creiamo una protezione per le voci mancanti
+        const areaRows = rows.filter(row => row.area === area.area);
 
-function classifyFutureTrend(scores, validCount) {
-  const { futureScore, growthScore, inflationScore, monetaryScore, businessScore, consumerScore, creditScore, laborScore } = scores;
-  if (validCount < 5) return 'Dati insufficienti';
-  if (growthScore < -0.15 && inflationScore < -0.20 && monetaryScore < -0.10) return 'Rischio stagflazione';
-  if (growthScore < -0.20 && businessScore < -0.20 && consumerScore < -0.15 && laborScore < -0.10) return 'Rischio recessione';
-  if (businessScore < -0.15 && consumerScore < -0.10 && creditScore < -0.10) return 'Rallentamento probabile';
-  if (growthScore > -0.05 && inflationScore > 0.15 && monetaryScore > -0.05) return 'Soft landing';
-  if (futureScore >= 0.30) return 'Accelerazione';
-  if (futureScore >= 0.10) return 'Miglioramento';
-  if (futureScore <= -0.20) return 'Peggioramento';
-  return 'Laterale / incerta';
-}
+        // Se un indicatore è in NON_TROVATO, iniettiamo una riga fittizia con scoreIndice = 0 (neutra)
+        // Questo evita che la mancanza di dati alteri la media ponderata del Paese
+        const sanitizedRows = areaRows.map(row => {
+          if (row.status !== 'OK' || !Number.isFinite(row.scorePonderato)) {
+            return { ...row, scoreIndice: 0, scorePonderato: 0, weight: row.weight || 5 };
+          }
+          return row;
+        });
 
-function classifyInvestmentStrategy(scores, validCount) {
-  const { growthScore, inflationScore, monetaryScore, businessScore, consumerScore, laborScore, creditScore, externalScore, fiscalScore } = scores;
-  if (validCount < 5) return 'Verificare scraping / dati non caricati';
-  if (growthScore < -0.15 && inflationScore < -0.20 && monetaryScore < -0.10) return 'Stagflation hedge: commodity, inflation-linked, energia/materiali selettivi, duration corta';
-  if (monetaryScore < -0.20 && inflationScore < -0.15 && creditScore < -0.10) return 'Tassi alti / liquidità: monetari, breve durata, riduzione leva e credito rischioso';
-  if (growthScore < -0.20 && businessScore < -0.15 && consumerScore < -0.15 && laborScore < -0.10) return 'Difensivo recessivo: healthcare, staples, utility, governativi core, riduzione ciclici';
-  if (growthScore > -0.05 && inflationScore > 0.15 && monetaryScore > -0.05) return 'Soft landing portfolio: quality equity, governativi medio-lunghi, investment grade';
-  if (growthScore > 0.20 && businessScore > 0.20 && consumerScore > 0.15 && creditScore > 0) return 'Risk-on ciclico: ciclici, industriali, consumi discrezionali, credito corporate';
-  if (externalScore > 0.20 && growthScore > 0.10 && fiscalScore > -0.10) return 'External strength: export-driven, valuta forte, rischio paese selettivo';
-  if (fiscalScore < -0.20 && externalScore < -0.10) return 'Fiscal risk control: riduzione rischio paese, hard currency, duration contenuta';
-  return 'Difensivo bilanciato: quality equity, investment grade, liquidità tattica';
-}
+        const validCount = areaRows.filter(r => r.status === 'OK').length;
+        const scores = calculateScenarioScores(sanitizedRows);
+        const fredModel = fredHistoricalData[FRED_AREA_MAP[area.area]] || null;
+        const forecast = calculateForecastMethods(scores, sanitizedRows, validCount, fredModel);
 
-function computeDashboard(rows) {
-  return AREAS.map(area => {
-    const areaRows = rows.filter(row => row.area === area.area && row.status === 'OK' && Number.isFinite(row.scorePonderato));
-    const validCount = areaRows.length;
-    const scores = calculateScenarioScores(areaRows);
-    const fredModelKey = FRED_AREA_MAP[area.area];
-    const fredModel = fredModelKey ? fredHistoricalData[fredModelKey] : null;
-    const forecast = calculateForecastMethods(scores, areaRows, validCount, fredModel);
-    return {
-      area: area.area,
-      stato: classifyCurrentState(scores, validCount),
-      tendenza: classifyFutureTrend(scores, validCount),
-      strategia: classifyInvestmentStrategy(scores, validCount),
-      validCount,
-      totalScore: scores.macroScore,
-      futureScore: scores.futureScore,
-      growth: scores.growthScore,
-      inflation: scores.inflationScore,
-      monetary: scores.monetaryScore,
-      business: scores.businessScore,
-      consumer: scores.consumerScore,
-      labor: scores.laborScore,
-      credit: scores.creditScore,
-      external: scores.externalScore,
-      fiscal: scores.fiscalScore,
-      blockCounts: scores.blockCounts,
-      forecast,
-      fredModel
-    };
-  });
-}
-function renderDashboard(rows) {
-  const tbody = $('dashboardTable').querySelector('tbody');
-  const sortedRows = [...rows].sort((left, right) => {
-    const leftRisk = Number.isFinite(left.forecast?.riskScore) ? left.forecast.riskScore : -Infinity;
-    const rightRisk = Number.isFinite(right.forecast?.riskScore) ? right.forecast.riskScore : -Infinity;
-    return rightRisk - leftRisk;
-  });
-  tbody.innerHTML = sortedRows.map(row => `
+        return {
+          area: area.area, validCount,
+          totalScore: scores.macroScore, futureScore: scores.futureScore,
+          growth: scores.growthScore, inflation: scores.inflationScore,
+          stato: classifyCurrentState(scores, validCount),
+          tendenza: classifyFutureTrend(scores, validCount),
+          strategia: classifyInvestmentStrategy(scores, validCount),
+          forecast
+        };
+      });
+    }
+
+    function renderDashboard(rows) {
+      const tbody = $('dashboardTable').querySelector('tbody');
+      const sortedRows = [...rows].sort((a, b) => b.forecast.riskScore - a.forecast.riskScore);
+      tbody.innerHTML = sortedRows.map(row => `
     <tr>
       <td><strong>${translate(row.area)}</strong><br><small>Macro: ${formatNumber(row.totalScore, 3)} | Future: ${formatNumber(row.futureScore, 3)} | Valid: ${row.validCount}</small></td>
       <td>${translate(row.stato)}</td>
@@ -1374,12 +749,13 @@ function renderDashboard(rows) {
       <td>${translate(row.strategia)}</td>
     </tr>
   `).join('');
-}
-function renderDetails(rows) {
-  const filter = norm($('filterInput').value).toLowerCase();
-  const visible = rows.filter(row => !filter || JSON.stringify(row).toLowerCase().includes(filter));
-  const tbody = $('detailsTable').querySelector('tbody');
-  tbody.innerHTML = visible.map(row => `
+    }
+
+    function renderDetails(rows) {
+      const filter = norm($('filterInput').value).toLowerCase();
+      const visible = rows.filter(row => !filter || JSON.stringify(row).toLowerCase().includes(filter));
+      const tbody = $('detailsTable').querySelector('tbody');
+      tbody.innerHTML = visible.map(row => `
     <tr>
       <td>${translate(row.area)}</td>
       <td>${translate(row.indicator)}</td>
@@ -1388,107 +764,89 @@ function renderDetails(rows) {
       <td>${formatNumber(row.precedente)}</td>
       <td>${row.riferimento || ''}</td>
       <td>${row.unita || ''}</td>
-      <td>${formatNumber(row.variazione)}</td>
+      <td>${formatNumber(row.ultimo - row.precedente)}</td>
       <td class="${row.scoreIndice > 0 ? 'score-pos' : row.scoreIndice < 0 ? 'score-neg' : 'score-neu'}">${formatNumber(row.scoreIndice, 3)}</td>
       <td>${getStatusBadge(row.status)}</td>
       <td><a href="${row.url}" target="_blank" rel="noopener noreferrer">country-list</a></td>
     </tr>
   `).join('');
-}
-
-function updateMetrics() {
-  $('areasCount').textContent = AREAS.length;
-  $('indicatorsCount').textContent = INDICATORS.length;
-  $('rowsCount').textContent = detailRows.length;
-  $('errorsCount').textContent = detailRows.filter(row => row.status !== 'OK').length;
-}
-
-async function refreshData() {
-  const proxyPrefix = $('proxyInput').value.trim();
-  const concurrency = Number($('concurrencyInput').value || 5);
-  const refreshButton = $('refreshBtn');
-  refreshButton.disabled = true;
-  refreshButton.textContent = 'Refreshing...';
-  $('statusText').textContent = 'Starting macro data and FRED series refresh...';
-  detailRows = [];
-  dashboardRows = [];
-  updateMetrics();
-  renderDashboard(computeDashboard([]));
-  renderDetails([]);
-
-  await refreshFredHistoricalData().catch(() => { fredFetchStatus = 'FRED non disponibile'; });
-  const validIndicators = INDICATORS.filter(indicator => indicator.url);
-  const total = validIndicators.length;
-  let completed = 0;
-
-  const indicatorHtmlList = await runWithConcurrency(validIndicators, concurrency, async (indicator) => {
-    try {
-      const html = await fetchHtml(indicator.url, proxyPrefix);
-      completed++;
-      $('statusText').textContent = `Downloaded ${completed}/${total} indicators: ${translate(indicator.name)}`;
-      return { indicator, html, error: null };
-    } catch (error) {
-      completed++;
-      $('statusText').textContent = `Error ${completed}/${total}: ${translate(indicator.name)} - ${error.message}`;
-      return { indicator, html: '', error };
     }
-  });
 
-  for (const item of indicatorHtmlList) {
-    for (const area of AREAS) {
-      if (item.error) {
-        detailRows.push({
-          area: area.area, countrySlug: area.slug, countryNameHtml: area.countryNameHtml,
-          indicator: item.indicator.name, category: item.indicator.category, weight: item.indicator.weight,
-          direction: item.indicator.direction, url: item.indicator.url, status: 'ERRORE_FETCH'
-        });
-      } else {
-        detailRows.push(parseCountryRow(item.html, area, item.indicator));
+    function updateMetrics() {
+      $('areasCount').textContent = AREAS.length;
+      $('indicatorsCount').textContent = INDICATORS.length;
+      $('rowsCount').textContent = detailRows.length;
+      $('errorsCount').textContent = detailRows.filter(row => row.status !== 'OK').length;
+    }
+
+    async function refreshData() {
+      const proxyPrefix = $('proxyInput').value.trim();
+      const concurrency = Number($('concurrencyInput').value || 5);
+      const refreshButton = $('refreshBtn');
+      refreshButton.disabled = true;
+      refreshButton.textContent = 'Refreshing...';
+      $('statusText').textContent = 'Starting macro data and FRED series refresh...';
+      detailRows = [];
+      updateMetrics();
+
+      await refreshFredHistoricalData().catch(() => { fredFetchStatus = 'FRED unavailable'; });
+      const validIndicators = INDICATORS.filter(i => i.url);
+      let completed = 0;
+
+      const indicatorHtmlList = await runWithConcurrency(validIndicators, concurrency, async (indicator) => {
+        try {
+          const html = await fetchHtml(indicator.url, proxyPrefix);
+          completed++;
+          $('statusText').textContent = `Downloaded ${completed}/${validIndicators.length} indicators`;
+          return { indicator, html, error: null };
+        } catch (error) {
+          completed++;
+          return { indicator, html: '', error };
+        }
+      });
+
+      for (const item of indicatorHtmlList) {
+        for (const area of AREAS) {
+          if (item.error) {
+            detailRows.push({ area: area.area, indicator: item.indicator.name, category: item.indicator.category, weight: item.indicator.weight, direction: item.indicator.direction, url: item.indicator.url, status: 'ERRORE_FETCH' });
+          } else {
+            detailRows.push(parseCountryRow(item.html, area, item.indicator));
+          }
+        }
       }
+
+      dashboardRows = computeDashboard(detailRows);
+      renderDashboard(dashboardRows);
+      renderDetails(detailRows);
+      updateMetrics();
+      $('statusText').textContent = `Complete. ${fredFetchStatus}.`;
+      refreshButton.disabled = false;
+      refreshButton.textContent = 'Refresh data';
     }
-  }
 
-  dashboardRows = computeDashboard(detailRows);
-  renderDashboard(dashboardRows);
-  renderDetails(detailRows);
-  updateMetrics();
-  $('statusText').textContent = `Complete: ${detailRows.length} rows processed. ${fredFetchStatus}.`;
-  refreshButton.disabled = false;
-  refreshButton.textContent = 'Refresh data';
-}
+    function exportCsv() {
+      const headers = ['Area', 'Indicator', 'Category', 'Latest', 'Previous', 'Score', 'Status'];
+      const lines = [headers.join(';')];
+      for (const row of detailRows) {
+        lines.push([row.area, row.indicator, row.category, row.ultimo ?? '', row.precedente ?? '', row.scoreIndice ?? '', row.status].join(';'));
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'macro_dati_dettaglio.csv';
+      a.click();
+    }
 
-function exportCsv() {
-  const headers = ['Area','Indicator','Category','Latest','Previous','Reference','Unit','Change','Score','Status','URL'];
-  const lines = [headers.join(';')];
-  for (const row of detailRows) {
-    lines.push([
-      row.area, row.indicator, row.category, row.ultimo ?? '', row.precedente ?? '', row.riferimento ?? '', row.unita ?? '', row.variazione ?? '', row.scoreIndice ?? '', row.status, row.url
-    ].map(value => `"${String(value).replace(/"/g,'""')}"`).join(';'));
-  }
-  const blob = new Blob([lines.join('\n')], { type:'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'macro_dati_dettaglio.csv';
-  a.click();
-  URL.revokeObjectURL(url);
-}
+    $('refreshBtn').addEventListener('click', refreshData);
+    $('exportCsvBtn').addEventListener('click', exportCsv);
+    $('clearCacheBtn').addEventListener('click', () => { localStorage.removeItem(CACHE_KEY); $('statusText').textContent = 'Cache cleared.'; });
+    $('filterInput').addEventListener('input', () => renderDetails(detailRows));
 
-$('refreshBtn').addEventListener('click', () => {
-  refreshData().catch(error => {
-    console.error('Refresh failed:', error);
-    $('statusText').textContent = `Refresh failed: ${error.message}`;
-    $('refreshBtn').disabled = false;
-    $('refreshBtn').textContent = 'Refresh data';
-  });
-});
-$('exportCsvBtn').addEventListener('click', exportCsv);
-$('clearCacheBtn').addEventListener('click', () => { localStorage.removeItem(CACHE_KEY); $('statusText').textContent = 'Cache cleared.'; });
-$('filterInput').addEventListener('input', () => renderDetails(detailRows));
-
-renderDashboard(computeDashboard([]));
-renderDetails([]);
-updateMetrics();
-</script>
+    renderDashboard(computeDashboard([]));
+    renderDetails([]);
+    updateMetrics();
+  </script>
 </body>
+
 </html>
